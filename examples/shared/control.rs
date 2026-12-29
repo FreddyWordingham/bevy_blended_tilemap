@@ -1,14 +1,20 @@
-use bevy::prelude::*;
+mod panel;
+
+use bevy::{input::keyboard::KeyboardInput, prelude::*};
 use bevy_blended_tilemap::BlendedTilemapSettings;
 
 #[derive(Resource)]
-struct TileSize(pub Vec2);
+struct Grid {
+    tile_size: Vec2,
+    map_size: UVec2,
+}
 
-#[derive(Resource)]
-struct MapSize(pub UVec2);
-
-#[derive(Resource)]
-struct DrawGridGizmo;
+#[derive(Resource, Clone, Copy, Default, PartialEq)]
+struct Controls {
+    settings: BlendedTilemapSettings,
+    grid_visible: bool,
+    noise_muted: bool,
+}
 
 pub struct ControlPlugin {
     pub tile_size: u32,
@@ -17,43 +23,81 @@ pub struct ControlPlugin {
 
 impl Plugin for ControlPlugin {
     fn build(&self, app: &mut App) {
-        app.insert_resource(TileSize(Vec2::splat(self.tile_size as f32)))
-            .insert_resource(MapSize(UVec2::splat(self.map_size)))
-            .add_systems(Update, (controls, draw_grid_gizmo.run_if(resource_exists::<DrawGridGizmo>)));
+        let update_panel = panel::update.run_if(resource_changed::<Controls>);
+        app.insert_resource(Grid {
+            tile_size: Vec2::splat(self.tile_size as f32),
+            map_size: UVec2::splat(self.map_size),
+        })
+        .add_systems(Startup, panel::spawn)
+        .add_systems(PostStartup, initialise_controls)
+        .add_systems(
+            Update,
+            (read_controls, (apply_settings, update_panel, draw_grid_gizmo)).chain(),
+        );
     }
 }
 
-fn controls(
-    mut commands: Commands,
-    keyboard: Res<ButtonInput<KeyCode>>,
-    draw_gizmo: Option<Res<DrawGridGizmo>>,
-    mut settings_q: Query<&mut BlendedTilemapSettings>,
-) {
-    // Toggle tilemap blending
-    if keyboard.just_pressed(KeyCode::Space) {
-        for mut settings in &mut settings_q {
-            settings.enabled = !settings.enabled;
+fn initialise_controls(mut commands: Commands, chunks: Query<&BlendedTilemapSettings>) {
+    commands.insert_resource(Controls {
+        settings: chunks.iter().next().copied().unwrap_or_default(),
+        ..default()
+    });
+}
+
+// Round each step so that returning to zero really disables displacement.
+fn adjust(value: f32, step: f32, max: f32) -> f32 {
+    let rounded = ((value + step) * 100.0).round() / 100.0;
+    rounded.clamp(0.0, max)
+}
+
+fn read_controls(mut keyboard: MessageReader<KeyboardInput>, mut controls: ResMut<Controls>) {
+    use KeyCode::*;
+
+    let mut next = *controls;
+    for key in keyboard.read().filter(|key| key.state.is_pressed()) {
+        let settings = &mut next.settings;
+        let noise = &mut settings.noise;
+
+        // Holding a key repeats adjustments, but toggles only fire once per press.
+        match key.key_code {
+            Space if !key.repeat => settings.enabled = !settings.enabled,
+            KeyG if !key.repeat => next.grid_visible = !next.grid_visible,
+            KeyN if !key.repeat => next.noise_muted = !next.noise_muted,
+            Backspace if !key.repeat => next = Controls::default(),
+            KeyQ => settings.blend_width = adjust(settings.blend_width, 0.05, 1.0),
+            KeyA => settings.blend_width = adjust(settings.blend_width, -0.05, 1.0),
+            KeyW => noise.amplitude = adjust(noise.amplitude, 0.01, 0.49),
+            KeyS => noise.amplitude = adjust(noise.amplitude, -0.01, 0.49),
+            KeyE => noise.frequency = adjust(noise.frequency, 0.1, 64.0),
+            KeyD => noise.frequency = adjust(noise.frequency, -0.1, 64.0),
+            KeyR => noise.octaves = noise.octaves.saturating_add(1).min(6),
+            KeyF => noise.octaves = noise.octaves.saturating_sub(1).max(1),
+            KeyT => noise.seed = noise.seed.saturating_add(1),
+            KeyH => noise.seed = noise.seed.saturating_sub(1),
+            _ => {}
         }
     }
+    controls.set_if_neq(next);
+}
 
-    // Toggle gizmo drawing
-    if keyboard.just_pressed(KeyCode::KeyG) {
-        if draw_gizmo.is_some() {
-            commands.remove_resource::<DrawGridGizmo>();
-        } else {
-            commands.insert_resource(DrawGridGizmo);
+fn apply_settings(controls: Res<Controls>, mut chunks: Query<&mut BlendedTilemapSettings>) {
+    // Mute the rendered noise without losing the user's chosen amplitude.
+    let mut settings = controls.settings;
+    if controls.noise_muted {
+        settings.noise.amplitude = 0.0;
+    }
+
+    for mut chunk in &mut chunks {
+        if controls.is_changed() || chunk.is_added() {
+            chunk.set_if_neq(settings);
         }
     }
 }
 
-fn draw_grid_gizmo(mut gizmos: Gizmos, tile_size: Res<TileSize>, map_size: Res<MapSize>) {
-    gizmos
-        .grid_2d(
-            Isometry2d::IDENTITY,
-            map_size.0,
-            tile_size.0,
-            // Dark gray
-            LinearRgba::gray(0.05),
-        )
-        .outer_edges();
+fn draw_grid_gizmo(mut gizmos: Gizmos, controls: Res<Controls>, grid: Res<Grid>) {
+    if controls.grid_visible {
+        gizmos
+            .grid_2d(Isometry2d::IDENTITY, grid.map_size, grid.tile_size, LinearRgba::gray(0.05))
+            .outer_edges();
+    }
 }
