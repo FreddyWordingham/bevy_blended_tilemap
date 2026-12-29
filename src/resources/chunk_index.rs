@@ -13,15 +13,15 @@ pub(crate) struct ChunkIndex {
 }
 
 impl ChunkIndex {
-    pub fn get(&self, ent: Entity) -> Option<ChunkPlacement> {
+    pub(crate) fn get(&self, ent: Entity) -> Option<ChunkPlacement> {
         self.placements.get(&ent).copied()
     }
 
-    pub fn entities(&self) -> impl Iterator<Item = Entity> + '_ {
+    pub(crate) fn entities(&self) -> impl Iterator<Item = Entity> + '_ {
         self.placements.keys().copied()
     }
 
-    pub fn neighbours(&self, ent: Entity) -> impl Iterator<Item = (Entity, IVec2)> + '_ {
+    pub(crate) fn neighbours(&self, ent: Entity) -> impl Iterator<Item = (Entity, IVec2)> + '_ {
         let here = self.placements[&ent];
 
         // Search beyond directly adjacent chunks so that missing one-tile gaps can use a consistent fallback across neighboring halos.
@@ -47,7 +47,7 @@ impl ChunkIndex {
         })
     }
 
-    pub fn remove(&mut self, ent: Entity, dirty: &mut EntityHashSet) -> bool {
+    pub(crate) fn remove(&mut self, ent: Entity, dirty: &mut EntityHashSet) -> bool {
         let Some(old) = self.get(ent) else {
             return false;
         };
@@ -71,7 +71,7 @@ impl ChunkIndex {
         true
     }
 
-    pub fn set(&mut self, ent: Entity, new: ChunkPlacement, dirty: &mut EntityHashSet) {
+    pub(crate) fn set(&mut self, ent: Entity, new: ChunkPlacement, dirty: &mut EntityHashSet) {
         if self.get(ent) == Some(new) {
             return;
         }

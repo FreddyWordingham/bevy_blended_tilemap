@@ -19,3 +19,7 @@ bevy = { version = "0.20", default-features = false, features = [
     "default_font",
     "png",
 ] }
+
+[lints.rust]
+unsafe_code = "forbid"
+unreachable_pub = "deny"

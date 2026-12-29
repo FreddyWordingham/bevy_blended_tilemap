@@ -5,12 +5,12 @@ use crate::{components::BlendedTilemapChunk, types::GridKey};
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub(crate) struct ChunkPlacement {
     pub(crate) grid_key: GridKey,
-    pub chunk_origin: Vec2,
-    pub chunk_size: UVec2,
+    pub(crate) chunk_origin: Vec2,
+    pub(crate) chunk_size: UVec2,
 }
 
 impl ChunkPlacement {
-    pub fn new(chunk: &BlendedTilemapChunk, transform: &GlobalTransform) -> Self {
+    pub(crate) fn new(chunk: &BlendedTilemapChunk, transform: &GlobalTransform) -> Self {
         let world = transform.to_matrix();
         let tile = chunk.tile_display_size.as_vec2();
         let basis = Mat2::from_cols(world.x_axis.xy() * tile.x, world.y_axis.xy() * tile.y);
