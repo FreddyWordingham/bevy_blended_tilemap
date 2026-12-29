@@ -1,8 +1,14 @@
-use bevy::{asset::embedded_asset, prelude::*, shader::load_shader_library, sprite_render::Material2dPlugin};
+use bevy::{
+    asset::embedded_asset,
+    prelude::*,
+    shader::load_shader_library,
+    sprite_render::{Material2dPlugin, TilemapChunkMeshCache},
+};
 
 use crate::{
     components::{BlendedTilemapChunk, BlendedTilemapLayer, BlendedTilemapSettings, NoiseSettings},
     materials::BlendedTilemapMaterial,
+    resources::{ChunkIndex, DirtyChunks},
 };
 
 pub struct BlendedTilemapPlugin;
@@ -17,6 +23,9 @@ impl Plugin for BlendedTilemapPlugin {
             .register_type::<BlendedTilemapChunk>()
             .register_type::<BlendedTilemapLayer>()
             .register_type::<BlendedTilemapSettings>()
-            .register_type::<NoiseSettings>();
+            .register_type::<NoiseSettings>()
+            .init_resource::<TilemapChunkMeshCache>()
+            .init_resource::<ChunkIndex>()
+            .init_resource::<DirtyChunks>();
     }
 }
