@@ -5,7 +5,6 @@ mod resources;
 mod systems;
 mod types;
 mod uniforms;
-mod utils;
 
 pub use components::{BlendedTilemapChunk, BlendedTilemapLayer, BlendedTilemapSettings, NoiseSettings};
 pub use plugin::BlendedTilemapPlugin;

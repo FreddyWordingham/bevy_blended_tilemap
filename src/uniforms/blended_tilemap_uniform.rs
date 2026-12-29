@@ -11,7 +11,7 @@ pub(crate) struct BlendedTilemapUniform {
 }
 
 impl BlendedTilemapUniform {
-    pub(crate) fn new(chunk_origin: Vec2, settings: BlendedTilemapSettings, alpha_cutoff: AlphaMode2d) -> Self {
+    pub(crate) fn new(chunk_origin: Vec2, settings: BlendedTilemapSettings, alpha_mode: AlphaMode2d) -> Self {
         let bounded = |v: f32, max| {
             if v.is_finite() { v.clamp(0.0, max) } else { 0.0 }
         };
@@ -24,7 +24,7 @@ impl BlendedTilemapUniform {
                 -1.0
             },
             noise: NoiseUniform::new(settings.noise),
-            alpha_cutoff: match alpha_cutoff {
+            alpha_cutoff: match alpha_mode {
                 AlphaMode2d::Mask(threshold) => bounded(threshold, 1.0),
                 _ => -1.0,
             },

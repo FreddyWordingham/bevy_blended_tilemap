@@ -10,7 +10,7 @@ use crate::{
     components::{BlendedTilemapChunk, BlendedTilemapLayer, BlendedTilemapSettings, NoiseSettings},
     materials::BlendedTilemapMaterial,
     resources::{ChunkIndex, DirtyChunks},
-    systems::update_textures,
+    systems::{sync_chunks, update_textures},
 };
 
 pub struct BlendedTilemapPlugin;
@@ -31,7 +31,8 @@ impl Plugin for BlendedTilemapPlugin {
             .init_resource::<DirtyChunks>()
             .add_systems(
                 PostUpdate,
-                update_textures
+                (sync_chunks, update_textures)
+                    .chain()
                     .after(TransformSystems::Propagate)
                     .before(AssetEventSystems)
                     .before(VisibilitySystems::VisibilityPropagate),

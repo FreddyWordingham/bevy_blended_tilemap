@@ -1,4 +1,7 @@
-use bevy::{prelude::*, sprite_render::AlphaMode2d};
+use bevy::{
+    prelude::*,
+    sprite_render::{AlphaMode2d, TilemapChunkTileData},
+};
 
 #[derive(Component, Clone, Debug, Default, Reflect, FromTemplate)]
 #[reflect(Component, Clone, Debug, Default)]
@@ -9,4 +12,18 @@ pub struct BlendedTilemapChunk {
     pub tile_display_size: UVec2,
     pub tileset: Handle<Image>,
     pub alpha_mode: AlphaMode2d,
+}
+
+impl BlendedTilemapChunk {
+    pub(crate) fn is_valid(&self, data: &TilemapChunkTileData) -> bool {
+        self.chunk_size.min_element() > 0
+            && self.tile_display_size.min_element() > 0
+            && u64::from(self.chunk_size.x) * u64::from(self.chunk_size.y) == data.len() as u64
+            && self.chunk_size.checked_mul(self.tile_display_size).is_some()
+            && self
+                .chunk_size
+                .checked_add(UVec2::splat(2))
+                .and_then(|p| p.x.checked_mul(p.y))
+                .is_some_and(|pixels| pixels <= i32::MAX as u32)
+    }
 }
