@@ -3,9 +3,9 @@ mod materials;
 mod plugin;
 mod uniforms;
 
-pub use components::{BlendedTilemapLayer, BlendedTilemapSettings, NoiseSettings};
+pub use components::{BlendedTilemapChunk, BlendedTilemapLayer, BlendedTilemapSettings, NoiseSettings};
 pub use plugin::BlendedTilemapPlugin;
 
 pub mod prelude {
-    pub use crate::{BlendedTilemapLayer, BlendedTilemapPlugin, BlendedTilemapSettings, NoiseSettings};
+    pub use crate::{BlendedTilemapChunk, BlendedTilemapLayer, BlendedTilemapPlugin, BlendedTilemapSettings, NoiseSettings};
 }
