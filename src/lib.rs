@@ -1,4 +1,5 @@
 mod components;
+mod materials;
 mod plugin;
 mod uniforms;
 

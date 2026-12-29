@@ -1,4 +1,6 @@
-use bevy::{asset::embedded_asset, prelude::*, shader::load_shader_library};
+use bevy::{asset::embedded_asset, prelude::*, shader::load_shader_library, sprite_render::Material2dPlugin};
+
+use crate::materials::BlendedTilemapMaterial;
 
 pub struct BlendedTilemapPlugin;
 
@@ -7,5 +9,7 @@ impl Plugin for BlendedTilemapPlugin {
         embedded_asset!(app, "shaders/blended_tilemap.wesl");
         load_shader_library!(app, "shaders/blending.wesl");
         load_shader_library!(app, "shaders/noise.wesl");
+
+        app.add_plugins(Material2dPlugin::<BlendedTilemapMaterial>::default());
     }
 }
