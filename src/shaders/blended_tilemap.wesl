@@ -2,14 +2,18 @@ import bevy_sprite_render::mesh2d::vertex_output::VertexOutput;
 import package::shaders::blending::blend_weights;
 import package::shaders::noise::displacement;
 
-struct BlendedTilemapUniform {
-    origin: vec2<f32>,
-    width: f32,
+struct Noise {
+    seed: u32,
     amplitude: f32,
     frequency: f32,
     octaves: u32,
-    seed: u32,
-    cutoff: f32,
+}
+
+struct BlendedTilemapUniform {
+    chunk_origin: vec2<f32>,
+    alpha_cutoff: f32,
+    blend_width: f32,
+    noise: Noise,
 }
 
 @group(constants::MATERIAL_BIND_GROUP) @binding(0)
@@ -57,7 +61,7 @@ fn sample_tile(tile: vec4<u32>, art: Artwork) -> vec4<f32> {
 
 fn splat(pos: vec2<f32>, owner: vec2<i32>, size: vec2<i32>, art: Artwork) -> vec4<f32> {
     // Disabled blending.
-    if params.width < 0.0 {
+    if params.blend_width < 0.0 {
         let tile = textureLoad(tile_data, owner + vec2<i32>(1), 0);
 
         if terrain_id(tile) == 65535u {
@@ -71,9 +75,13 @@ fn splat(pos: vec2<f32>, owner: vec2<i32>, size: vec2<i32>, art: Artwork) -> vec
     var p = pos - vec2<f32>(0.5);
 
     // Displace the weight calculation.
-    if params.amplitude > 0.0 && params.frequency > 0.0 {
-        p += params.amplitude
-            * displacement(params.origin + pos, params.frequency, params.octaves, params.seed);
+    if params.noise.amplitude > 0.0 && params.noise.frequency > 0.0 {
+        p += params.noise.amplitude * displacement(
+                params.chunk_origin + pos,
+                params.noise.frequency,
+                params.noise.octaves,
+                params.noise.seed,
+            );
     }
 
     // Convert to padded texture coordinates.
@@ -108,7 +116,7 @@ fn splat(pos: vec2<f32>, owner: vec2<i32>, size: vec2<i32>, art: Artwork) -> vec
             terrain_id(tiles[3]),
         );
 
-    let weights = blend_weights(ids, fract(p), params.width);
+    let weights = blend_weights(ids, fract(p), params.blend_width);
 
     var color = vec4<f32>(0.0);
 
@@ -133,10 +141,10 @@ fn fragment(in: VertexOutput) -> @location(0) vec4<f32> {
 
     var color = splat(pos, owner, size, art);
 
-    if color.a < 0.001 || color.a < params.cutoff {
+    if color.a < 0.001 || color.a < params.alpha_cutoff {
         discard;
     }
-    if params.cutoff >= 0.0 {
+    if params.alpha_cutoff >= 0.0 {
         color.a = 1.0;
     }
 
