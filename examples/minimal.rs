@@ -3,7 +3,7 @@ use bevy::{
     render::render_resource::{Extent3d, TextureDimension, TextureFormat},
     sprite_render::{TileData, TilemapChunkTileData},
 };
-use bevy_blended_tilemap::{BlendedTilemapChunk, BlendedTilemapPlugin, BlendedTilemapSettings};
+use bevy_blended_tilemap::{BlendedTilemapChunk, BlendedTilemapPlugin};
 
 mod shared;
 use shared::{ControlPlugin, spawn_camera};
@@ -53,11 +53,13 @@ fn spawn_tilemap(mut commands: Commands, mut images: ResMut<Assets<Image>>) {
         }
     }
 
-    let chunk = BlendedTilemapChunk {
-        chunk_size: UVec2::splat(TILES_PER_CHUNK_AXIS),
-        tile_display_size: UVec2::splat(TILE_SIZE),
-        tileset,
-        ..default()
-    };
-    commands.spawn((chunk, TilemapChunkTileData(tile_data), BlendedTilemapSettings::default()));
+    commands.spawn((
+        BlendedTilemapChunk {
+            chunk_size: UVec2::splat(TILES_PER_CHUNK_AXIS),
+            tile_display_size: UVec2::splat(TILE_SIZE),
+            tileset,
+            ..default()
+        },
+        TilemapChunkTileData(tile_data),
+    ));
 }
