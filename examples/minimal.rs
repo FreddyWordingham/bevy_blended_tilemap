@@ -5,18 +5,24 @@ use bevy::{
 };
 use bevy_blended_tilemap::{BlendedTilemapChunk, BlendedTilemapPlugin, BlendedTilemapSettings};
 
+mod shared;
+use shared::{ControlPlugin, spawn_camera};
+
 const TILE_SIZE: u32 = 256;
 const TILES_PER_CHUNK_AXIS: u32 = 2;
 
 fn main() {
     App::new()
-        .add_plugins((DefaultPlugins, BlendedTilemapPlugin))
+        .add_plugins((
+            DefaultPlugins,
+            BlendedTilemapPlugin,
+            ControlPlugin {
+                tile_size: TILE_SIZE,
+                map_size: TILES_PER_CHUNK_AXIS,
+            },
+        ))
         .add_systems(Startup, (spawn_camera, spawn_tilemap))
         .run();
-}
-
-fn spawn_camera(mut commands: Commands) {
-    commands.spawn(Camera2d);
 }
 
 fn spawn_tilemap(mut commands: Commands, mut images: ResMut<Assets<Image>>) {
