@@ -23,3 +23,17 @@ bevy = { version = "0.20", default-features = false, features = [
 [lints.rust]
 unsafe_code = "forbid"
 unreachable_pub = "deny"
+
+[lints.clippy]
+absolute_paths = "deny"
+cargo = { level = "warn", priority = -1 }
+complexity = { level = "warn", priority = -1 }
+correctness = { level = "deny", priority = -1 }
+nursery = { level = "warn", priority = -1 }
+pedantic = { level = "warn", priority = -1 }
+perf = { level = "warn", priority = -1 }
+style = { level = "warn", priority = -1 }
+suspicious = { level = "deny", priority = -1 }
+cast_sign_loss = "allow"
+multiple_crate_versions = "allow"
+redundant_pub_crate = "allow"

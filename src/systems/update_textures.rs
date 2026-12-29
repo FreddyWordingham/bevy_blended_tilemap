@@ -10,6 +10,7 @@ use crate::{
     types::PackedTileBytes,
 };
 
+#[allow(clippy::needless_pass_by_value)]
 pub(crate) fn update_textures(
     blended_tilemap_materials: Res<Assets<BlendedTilemapMaterial>>,
     chunk_index: Res<ChunkIndex>,
@@ -103,7 +104,7 @@ fn write_interior(image: &mut AssetMut<Image>, data: &TilemapChunkTileData) -> b
 }
 
 fn write_halo(image: &mut AssetMut<Image>, data: &TilemapChunkTileData, neighbours: &[HaloSource]) {
-    let stride = image.width() as i32;
+    let stride = image.width().cast_signed();
     let size = image.size().as_ivec2() - 2;
 
     let mut put = |x, y| {

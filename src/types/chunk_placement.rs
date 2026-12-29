@@ -16,10 +16,10 @@ impl ChunkPlacement {
         let basis = Mat2::from_cols(world.x_axis.xy() * tile.x, world.y_axis.xy() * tile.y);
         let centre = transform.translation();
 
-        let position = if basis.determinant() != 0.0 {
-            (basis.as_dmat2().inverse() * centre.xy().as_dvec2()).as_vec2()
-        } else {
+        let position = if basis.determinant() == 0.0 {
             Vec2::ZERO
+        } else {
+            (basis.as_dmat2().inverse() * centre.xy().as_dvec2()).as_vec2()
         };
 
         let bits = |value: f32| {

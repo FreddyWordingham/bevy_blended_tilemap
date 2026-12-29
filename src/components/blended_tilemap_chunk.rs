@@ -18,6 +18,7 @@ pub struct BlendedTilemapChunk {
 }
 
 impl BlendedTilemapChunk {
+    #[must_use]
     pub fn calculate_tile_transform(&self, position: UVec2) -> Transform {
         let size = self.tile_display_size.as_vec2();
         let center = self.chunk_size.as_vec2() * 0.5;
@@ -34,6 +35,6 @@ impl BlendedTilemapChunk {
                 .chunk_size
                 .checked_add(UVec2::splat(2))
                 .and_then(|p| p.x.checked_mul(p.y))
-                .is_some_and(|pixels| pixels <= i32::MAX as u32)
+                .is_some_and(|pixels| i32::try_from(pixels).is_ok())
     }
 }

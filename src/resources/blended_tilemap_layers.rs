@@ -8,6 +8,7 @@ pub struct BlendedTilemapLayers {
 }
 
 impl BlendedTilemapLayers {
+    #[must_use]
     pub fn get(&self, layer: BlendedTilemapLayer) -> BlendedTilemapSettings {
         self.settings.get(&layer).copied().unwrap_or_default()
     }
