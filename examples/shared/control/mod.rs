@@ -51,8 +51,6 @@ fn adjust(value: f32, step: f32, max: f32) -> f32 {
 }
 
 fn read_controls(mut keyboard: MessageReader<KeyboardInput>, mut controls: ResMut<Controls>) {
-    use KeyCode::*;
-
     let mut next = *controls;
     for key in keyboard.read().filter(|key| key.state.is_pressed()) {
         let settings = &mut next.settings;
@@ -60,20 +58,20 @@ fn read_controls(mut keyboard: MessageReader<KeyboardInput>, mut controls: ResMu
 
         // Holding a key repeats adjustments, but toggles only fire once per press.
         match key.key_code {
-            Space if !key.repeat => settings.enabled = !settings.enabled,
-            KeyG if !key.repeat => next.grid_visible = !next.grid_visible,
-            KeyN if !key.repeat => next.noise_muted = !next.noise_muted,
-            Backspace if !key.repeat => next = Controls::default(),
-            KeyQ => settings.blend_width = adjust(settings.blend_width, 0.05, 1.0),
-            KeyA => settings.blend_width = adjust(settings.blend_width, -0.05, 1.0),
-            KeyW => noise.amplitude = adjust(noise.amplitude, 0.01, 0.49),
-            KeyS => noise.amplitude = adjust(noise.amplitude, -0.01, 0.49),
-            KeyE => noise.frequency = adjust(noise.frequency, 0.1, 64.0),
-            KeyD => noise.frequency = adjust(noise.frequency, -0.1, 64.0),
-            KeyR => noise.octaves = noise.octaves.saturating_add(1).min(6),
-            KeyF => noise.octaves = noise.octaves.saturating_sub(1).max(1),
-            KeyT => noise.seed = noise.seed.saturating_add(1),
-            KeyH => noise.seed = noise.seed.saturating_sub(1),
+            KeyCode::Space if !key.repeat => settings.enabled = !settings.enabled,
+            KeyCode::KeyG if !key.repeat => next.grid_visible = !next.grid_visible,
+            KeyCode::KeyN if !key.repeat => next.noise_muted = !next.noise_muted,
+            KeyCode::Backspace if !key.repeat => next = Controls::default(),
+            KeyCode::KeyQ => settings.blend_width = adjust(settings.blend_width, 0.05, 1.0),
+            KeyCode::KeyA => settings.blend_width = adjust(settings.blend_width, -0.05, 1.0),
+            KeyCode::KeyW => noise.amplitude = adjust(noise.amplitude, 0.01, 0.49),
+            KeyCode::KeyS => noise.amplitude = adjust(noise.amplitude, -0.01, 0.49),
+            KeyCode::KeyE => noise.frequency = adjust(noise.frequency, 0.1, 64.0),
+            KeyCode::KeyD => noise.frequency = adjust(noise.frequency, -0.1, 64.0),
+            KeyCode::KeyR => noise.octaves = noise.octaves.saturating_add(1).min(6),
+            KeyCode::KeyF => noise.octaves = noise.octaves.saturating_sub(1).max(1),
+            KeyCode::KeyT => noise.seed = noise.seed.saturating_add(1),
+            KeyCode::KeyH => noise.seed = noise.seed.saturating_sub(1),
             _ => {}
         }
     }
