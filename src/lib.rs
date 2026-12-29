@@ -1,6 +1,7 @@
 mod components;
 mod materials;
 mod plugin;
+mod resources;
 mod uniforms;
 
 pub use components::{BlendedTilemapChunk, BlendedTilemapLayer, BlendedTilemapSettings, NoiseSettings};
