@@ -2,6 +2,7 @@ mod components;
 mod materials;
 mod plugin;
 mod resources;
+mod systems;
 mod types;
 mod uniforms;
 mod utils;

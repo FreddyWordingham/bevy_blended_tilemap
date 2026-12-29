@@ -381,6 +381,7 @@ name = "bevy_blended_tilemap"
 version = "0.0.0"
 dependencies = [
  "bevy",
+ "bytemuck",
 ]
 
 [[package]]

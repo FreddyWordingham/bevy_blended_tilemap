@@ -1,5 +1,6 @@
 use bevy::{
-    asset::embedded_asset,
+    asset::{AssetEventSystems, embedded_asset},
+    camera::visibility::VisibilitySystems,
     prelude::*,
     shader::load_shader_library,
     sprite_render::{Material2dPlugin, TilemapChunkMeshCache},
@@ -9,6 +10,7 @@ use crate::{
     components::{BlendedTilemapChunk, BlendedTilemapLayer, BlendedTilemapSettings, NoiseSettings},
     materials::BlendedTilemapMaterial,
     resources::{ChunkIndex, DirtyChunks},
+    systems::update_textures,
 };
 
 pub struct BlendedTilemapPlugin;
@@ -26,6 +28,13 @@ impl Plugin for BlendedTilemapPlugin {
             .register_type::<NoiseSettings>()
             .init_resource::<TilemapChunkMeshCache>()
             .init_resource::<ChunkIndex>()
-            .init_resource::<DirtyChunks>();
+            .init_resource::<DirtyChunks>()
+            .add_systems(
+                PostUpdate,
+                update_textures
+                    .after(TransformSystems::Propagate)
+                    .before(AssetEventSystems)
+                    .before(VisibilitySystems::VisibilityPropagate),
+            );
     }
 }
