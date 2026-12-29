@@ -1,7 +1,9 @@
 mod panel;
 
 use bevy::{input::keyboard::KeyboardInput, prelude::*};
-use bevy_blended_tilemap::BlendedTilemapSettings;
+use bevy_blended_tilemap::{BlendedTilemapLayer, BlendedTilemapLayers, BlendedTilemapSettings};
+
+const LAYER: BlendedTilemapLayer = BlendedTilemapLayer(0);
 
 #[derive(Resource)]
 struct Grid {
@@ -37,9 +39,9 @@ impl Plugin for ControlPlugin {
     }
 }
 
-fn initialize_controls(mut commands: Commands, chunks: Query<&BlendedTilemapSettings>) {
+fn initialize_controls(mut commands: Commands, layers: Res<BlendedTilemapLayers>) {
     commands.insert_resource(Controls {
-        settings: chunks.iter().next().copied().unwrap_or_default(),
+        settings: layers.get(LAYER),
         ..default()
     });
 }
@@ -78,17 +80,19 @@ fn read_controls(mut keyboard: MessageReader<KeyboardInput>, mut controls: ResMu
     controls.set_if_neq(next);
 }
 
-fn apply_settings(controls: Res<Controls>, mut chunks: Query<&mut BlendedTilemapSettings>) {
-    // Mute the rendered noise without losing the user's chosen amplitude.
+fn apply_settings(controls: Res<Controls>, mut layers: ResMut<BlendedTilemapLayers>) {
+    if !controls.is_changed() {
+        return;
+    }
+
     let mut settings = controls.settings;
+
     if controls.noise_muted {
         settings.noise.amplitude = 0.0;
     }
 
-    for mut chunk in &mut chunks {
-        if controls.is_changed() || chunk.is_added() {
-            chunk.set_if_neq(settings);
-        }
+    if layers.get(LAYER) != settings {
+        layers.set(LAYER, settings);
     }
 }
 
