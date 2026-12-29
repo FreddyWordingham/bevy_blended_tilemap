@@ -2,7 +2,7 @@ import bevy_sprite_render::mesh2d::vertex_output::VertexOutput;
 import package::shaders::blending::blend_weights;
 import package::shaders::noise::displacement;
 
-struct Noise {
+struct NoiseUniform {
     seed: u32,
     amplitude: f32,
     frequency: f32,
@@ -11,9 +11,9 @@ struct Noise {
 
 struct BlendedTilemapUniform {
     chunk_origin: vec2<f32>,
-    alpha_cutoff: f32,
     blend_width: f32,
-    noise: Noise,
+    noise: NoiseUniform,
+    alpha_cutoff: f32,
 }
 
 @group(constants::MATERIAL_BIND_GROUP) @binding(0)

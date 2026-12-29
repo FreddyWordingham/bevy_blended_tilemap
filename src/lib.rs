@@ -1,9 +1,10 @@
 mod components;
 mod plugin;
+mod uniforms;
 
-pub use components::{BlendedTilemapNoiseSettings, BlendedTilemapSettings};
+pub use components::{BlendedTilemapSettings, NoiseSettings};
 pub use plugin::BlendedTilemapPlugin;
 
 pub mod prelude {
-    pub use crate::{BlendedTilemapNoiseSettings, BlendedTilemapPlugin, BlendedTilemapSettings};
+    pub use crate::{BlendedTilemapPlugin, BlendedTilemapSettings, NoiseSettings};
 }

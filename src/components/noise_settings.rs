@@ -2,14 +2,14 @@ use bevy::prelude::*;
 
 #[derive(Component, Clone, Copy, Debug, PartialEq, Reflect, FromTemplate)]
 #[reflect(Component, Clone, Debug, Default, PartialEq)]
-pub struct BlendedTilemapNoiseSettings {
+pub struct NoiseSettings {
     pub seed: u32,
     pub amplitude: f32,
     pub frequency: f32,
     pub octaves: u32,
 }
 
-impl Default for BlendedTilemapNoiseSettings {
+impl Default for NoiseSettings {
     fn default() -> Self {
         Self {
             seed: 0,
