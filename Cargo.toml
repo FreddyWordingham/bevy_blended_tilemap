@@ -12,4 +12,7 @@ bevy = { version = "0.20", default-features = false, features = [
 bytemuck = "1"
 
 [dev-dependencies]
-bevy = { version = "0.20", default-features = false, features = ["bevy_winit"] }
+bevy = { version = "0.20", default-features = false, features = [
+    "bevy_winit",
+    "png",
+] }
