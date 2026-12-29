@@ -2,31 +2,15 @@
 
 A [Bevy](https://bevy.org/) plugin that blends 2D terrain textures on the GPU, including across chunk boundaries.
 
-![The same island rendered with square tiles, blended edges, and blended edges with noise](./docs/blending.webp)
+`BlendedTilemapChunk` is designed as a drop-in replacement for Bevy's built-in `TilemapChunk`.
+It preserves Bevy's tile data structures, coordinate conventions and configuration fields while adding GPU-accelerated terrain blending:
 
-Give each tile a terrain index. The shader samples up to four nearby tiles and blends their textures.
-A single sand texture can form a straight beach, a curved bay, or a tiny island without the need for additional transition sprites.
+![The same island rendered with square tiles, blended edges, and blended edges with noise](./docs/blending.webp)
 
 ## Examples
 
 - [`minimal`](./examples/minimal.rs) blends four solid colors in a 2×2 grid. It creates its textures in memory.
 - [`chunked`](./examples/chunked.rs) renders the island above as sixteen 4×4 chunks. Dark lines mark chunk boundaries.
-
-## API
-
-Care has been taken to keep the API consistent with Bevy's existing tilemap system, making it straightforward to integrate and adapt existing tilemaps.
-
-When adapting a Bevy tilemap, replace `TilemapChunk` with `BlendedTilemapChunk` and keep `TilemapChunkTileData` on the same entity.
-The `BlendedTilemapPlugin` skips entities that still have `TilemapChunk`.
-
-- `chunk_size` is the number of tiles along each axis. Supply exactly `width * height` entries. Use `None` for an empty cell.
-- `tile_display_size` is the size of each tile in world units. It can differ from the source texture size.
-- `tileset` is a 2D texture array. The `tileset_index` field of `TileData` selects a zero-based layer. For a different atlas, adjust `columns` and `rows` to match its layout.
-
-To edit a tile at runtime, update `tiles[y * width + x]` through a mutable `TilemapChunkTileData` query.
-The plugin refreshes affected chunk borders automatically.
-
-Please see the examples for usage patterns and further guidance.
 
 ## Settings
 
