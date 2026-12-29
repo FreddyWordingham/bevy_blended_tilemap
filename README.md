@@ -63,4 +63,4 @@ The default layer is `BlendedTilemapLayer(0)`.
 
 | Bevy | Blended Tilemap |
 | ---- | --------------- |
-| 0.20 | 0.0             |
+| 0.20 | 0.1             |
