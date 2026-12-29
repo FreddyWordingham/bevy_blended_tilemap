@@ -103,6 +103,7 @@ fn write_interior(image: &mut AssetMut<Image>, data: &TilemapChunkTileData) -> b
     boundary_changed
 }
 
+#[expect(clippy::cast_sign_loss, reason = "Tile coordinates are padded or clamped before indexing")]
 fn write_halo(image: &mut AssetMut<Image>, data: &TilemapChunkTileData, neighbours: &[HaloSource]) {
     let stride = image.width().cast_signed();
     let size = image.size().as_ivec2() - 2;
@@ -123,6 +124,7 @@ fn write_halo(image: &mut AssetMut<Image>, data: &TilemapChunkTileData, neighbou
     }
 }
 
+#[expect(clippy::cast_sign_loss, reason = "Tile coordinates are padded or clamped before indexing")]
 fn halo_tile(p: IVec2, size: IVec2, data: &TilemapChunkTileData, neighbours: &[HaloSource]) -> Option<TileData> {
     let edge = p.clamp(IVec2::ZERO, size - 1);
     let mut nearest = data[(edge.y * size.x + edge.x) as usize];
