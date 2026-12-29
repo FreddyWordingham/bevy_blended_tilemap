@@ -26,7 +26,10 @@ bevy = { version = "0.20", default-features = false, features = [
     "bevy_winit",
     "default_font",
     "png",
+    "x11",
 ] }
+naga = { version = "30", features = ["wgsl-in"] }
+wesl = { version = "0.6", features = ["eval"] }
 
 [lints.rust]
 unsafe_code = "forbid"
