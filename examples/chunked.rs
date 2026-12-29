@@ -3,7 +3,7 @@ use bevy::{
     prelude::*,
     sprite_render::{TileData, TilemapChunkTileData},
 };
-use bevy_blended_tilemap::{BlendedTilemapChunk, BlendedTilemapPlugin, BlendedTilemapSettings};
+use bevy_blended_tilemap::{BlendedTilemapChunk, BlendedTilemapPlugin};
 
 mod shared;
 use shared::{ControlPlugin, spawn_camera};
@@ -64,13 +64,6 @@ fn spawn_tilemap(mut commands: Commands, assets: Res<AssetServer>) {
         })
         .load("atlas.png");
 
-    let chunk = BlendedTilemapChunk {
-        chunk_size: UVec2::splat(TILES_PER_CHUNK_AXIS),
-        tile_display_size: UVec2::splat(TILE_SIZE),
-        tileset,
-        ..default()
-    };
-
     let chunk_width = (TILES_PER_CHUNK_AXIS * TILE_SIZE) as f32;
     let chunk_centre = |c: usize| (c as f32 + 0.5 - chunks_per_axis as f32 / 2.0) * chunk_width;
     for cy in 0..chunks_per_axis {
@@ -88,9 +81,13 @@ fn spawn_tilemap(mut commands: Commands, assets: Res<AssetServer>) {
             }
 
             commands.spawn((
-                chunk.clone(),
+                BlendedTilemapChunk {
+                    chunk_size: UVec2::splat(TILES_PER_CHUNK_AXIS),
+                    tile_display_size: UVec2::splat(TILE_SIZE),
+                    tileset: tileset.clone(),
+                    ..default()
+                },
                 TilemapChunkTileData(tiles),
-                BlendedTilemapSettings::default(),
                 Transform::from_xyz(chunk_centre(cx), chunk_centre(cy), 0.0),
             ));
         }
