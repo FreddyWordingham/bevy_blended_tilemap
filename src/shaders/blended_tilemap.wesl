@@ -11,9 +11,9 @@ struct NoiseUniform {
 
 struct BlendedTilemapUniform {
     chunk_origin: vec2<f32>,
+    alpha_cutoff: f32,
     blend_width: f32,
     noise: NoiseUniform,
-    alpha_cutoff: f32,
 }
 
 @group(constants::MATERIAL_BIND_GROUP) @binding(0)

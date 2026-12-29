@@ -5,9 +5,9 @@ use crate::{components::BlendedTilemapSettings, uniforms::NoiseUniform};
 #[derive(ShaderType, Clone, Copy, PartialEq)]
 pub(crate) struct BlendedTilemapUniform {
     chunk_origin: Vec2,
+    alpha_cutoff: f32,
     blend_width: f32,
     noise: NoiseUniform,
-    alpha_cutoff: f32,
 }
 
 impl BlendedTilemapUniform {
@@ -18,16 +18,16 @@ impl BlendedTilemapUniform {
 
         Self {
             chunk_origin,
+            alpha_cutoff: match alpha_mode {
+                AlphaMode2d::Mask(threshold) => bounded(threshold, 1.0),
+                _ => -1.0,
+            },
             blend_width: if settings.enabled {
                 bounded(settings.blend_width, 1.0)
             } else {
                 -1.0
             },
             noise: NoiseUniform::new(settings.noise),
-            alpha_cutoff: match alpha_mode {
-                AlphaMode2d::Mask(threshold) => bounded(threshold, 1.0),
-                _ => -1.0,
-            },
         }
     }
 }
