@@ -29,7 +29,7 @@ impl Plugin for ControlPlugin {
             map_size: UVec2::splat(self.map_size),
         })
         .add_systems(Startup, panel::spawn)
-        .add_systems(PostStartup, initialise_controls)
+        .add_systems(PostStartup, initialize_controls)
         .add_systems(
             Update,
             (read_controls, (apply_settings, update_panel, draw_grid_gizmo)).chain(),
@@ -37,7 +37,7 @@ impl Plugin for ControlPlugin {
     }
 }
 
-fn initialise_controls(mut commands: Commands, chunks: Query<&BlendedTilemapSettings>) {
+fn initialize_controls(mut commands: Commands, chunks: Query<&BlendedTilemapSettings>) {
     commands.insert_resource(Controls {
         settings: chunks.iter().next().copied().unwrap_or_default(),
         ..default()
