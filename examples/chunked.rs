@@ -45,6 +45,7 @@ fn main() {
             },
         ))
         .add_systems(Startup, (spawn_camera, spawn_tilemap))
+        .add_systems(PostUpdate, draw_chunk_gizmo)
         .run();
 }
 
@@ -94,4 +95,13 @@ fn spawn_tilemap(mut commands: Commands, assets: Res<AssetServer>) {
             ));
         }
     }
+}
+
+fn draw_chunk_gizmo(mut gizmos: Gizmos) {
+    gizmos.grid_2d(
+        Isometry2d::IDENTITY,
+        UVec2::splat(16 / TILES_PER_CHUNK_AXIS),
+        Vec2::splat((TILES_PER_CHUNK_AXIS * TILE_SIZE) as f32),
+        LinearRgba::gray(0.05),
+    );
 }

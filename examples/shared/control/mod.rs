@@ -94,8 +94,6 @@ fn apply_settings(controls: Res<Controls>, mut chunks: Query<&mut BlendedTilemap
 
 fn draw_grid_gizmo(mut gizmos: Gizmos, controls: Res<Controls>, grid: Res<Grid>) {
     if controls.grid_visible {
-        gizmos
-            .grid_2d(Isometry2d::IDENTITY, grid.map_size, grid.tile_size, LinearRgba::gray(0.05))
-            .outer_edges();
+        gizmos.grid_2d(Isometry2d::IDENTITY, grid.map_size, grid.tile_size, LinearRgba::gray(0.0));
     }
 }
