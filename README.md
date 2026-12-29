@@ -16,7 +16,7 @@ A single sand texture can form a straight beach, a curved bay, or a tiny island 
 
 Care has been taken to keep the API consistent with Bevy's existing tilemap system, making it straightforward to integrate and adapt existing tilemaps.
 
-When adapting a Bevy tilemap, replace `TilemapChunk` with [`BlendedTilemapChunk`](./srcx) and keep `TilemapChunkTileData` on the same entity.
+When adapting a Bevy tilemap, replace `TilemapChunk` with `BlendedTilemapChunk` and keep `TilemapChunkTileData` on the same entity.
 The `BlendedTilemapPlugin` skips entities that still have `TilemapChunk`.
 
 - `chunk_size` is the number of tiles along each axis. Supply exactly `width * height` entries. Use `None` for an empty cell.
@@ -30,8 +30,22 @@ Please see the examples for usage patterns and further guidance.
 
 ## Settings
 
-You can change `BlendedTilemapSettings` at runtime.
-Chunks without a settings component use the defaults below.
+Blending settings are shared by all chunks belonging to the same layer.
+The `BlendedTilemapLayers` resource stores the settings for each layer, which can be modified at runtime:
+
+```rust
+use bevy::prelude::*;
+use bevy_blended_tilemap::prelude::*;
+
+fn configure_ground(mut layers: ResMut<BlendedTilemapLayers>) {
+    let ground = layers.get_mut(BlendedTilemapLayer(0));
+
+    ground.blend_width = 0.4;
+    ground.noise.seed = 42;
+}
+```
+
+Unconfigured layers use the default settings.
 
 | Field             | Default | Range        | Effect                                            |
 | ----------------- | ------- | ------------ | ------------------------------------------------- |
@@ -42,7 +56,8 @@ Chunks without a settings component use the defaults below.
 | `noise.octaves`   | `3`     | `1 – 6`      | More layers of noise add finer detail.            |
 | `noise.seed`      | `0`     | `u32`        | Selects a repeatable noise pattern.               |
 
-Noise shifts the boundary while the texture stays in place. For smooth, regular edges, set `noise.amplitude` to `0.0`.
+Noise shifts the boundary while the texture stays in place.
+For smooth, regular edges, set `noise.amplitude` to `0.0`.
 For sharp, irregular edges, keep noise enabled and set `blend_width` to `0.0`.
 
 ## Blending across chunks
@@ -52,7 +67,8 @@ A 4×4 chunk with 32-unit tiles spans 128 world units, so two adjacent chunks ca
 
 Align neighboring chunks on the same tile grid.
 Give them the same tileset handle, tile display size, world-space Z, scale, and rotation.
-Keep the blending settings and noise seed consistent across the map.
+Assign the same BlendedTilemapLayer to all chunks that should blend together.
+These chunks automatically share their blending settings and noise seed.
 
 Supply only the tiles inside each chunk.
 The plugin reads adjacent rows, columns, and corners automatically.

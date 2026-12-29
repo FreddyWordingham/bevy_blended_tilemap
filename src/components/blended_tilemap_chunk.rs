@@ -18,6 +18,13 @@ pub struct BlendedTilemapChunk {
 }
 
 impl BlendedTilemapChunk {
+    pub fn calculate_tile_transform(&self, position: UVec2) -> Transform {
+        let size = self.tile_display_size.as_vec2();
+        let center = self.chunk_size.as_vec2() * 0.5;
+        let offset = (position.as_vec2() + 0.5 - center) * size;
+        Transform::from_translation(offset.extend(0.0))
+    }
+
     pub(crate) fn is_valid(&self, data: &TilemapChunkTileData) -> bool {
         self.chunk_size.min_element() > 0
             && self.tile_display_size.min_element() > 0
