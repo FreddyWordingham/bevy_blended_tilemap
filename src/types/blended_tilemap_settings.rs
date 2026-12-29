@@ -1,9 +1,9 @@
 use bevy::prelude::*;
 
-use crate::components::NoiseSettings;
+use crate::types::NoiseSettings;
 
-#[derive(Component, Clone, Copy, Debug, PartialEq, Reflect, FromTemplate)]
-#[reflect(Component, Clone, Debug, Default, PartialEq)]
+#[derive(Clone, Copy, Debug, PartialEq, Reflect, FromTemplate)]
+#[reflect(Clone, Debug, Default, PartialEq)]
 pub struct BlendedTilemapSettings {
     pub enabled: bool,
     pub blend_width: f32,

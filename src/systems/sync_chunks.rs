@@ -12,9 +12,9 @@ use bevy::{
 };
 
 use crate::{
-    components::{BlendedTilemapChunk, BlendedTilemapLayer, BlendedTilemapSettings},
+    components::BlendedTilemapChunk,
     materials::BlendedTilemapMaterial,
-    resources::{ChunkIndex, DirtyChunks},
+    resources::{BlendedTilemapLayers, ChunkIndex, DirtyChunks},
     types::{ChunkPlacement, PackedTileBytes},
     uniforms::BlendedTilemapUniform,
 };
@@ -24,8 +24,6 @@ pub(crate) struct ChunkRow {
     chunk: Ref<'static, BlendedTilemapChunk>,
     tiles: Ref<'static, TilemapChunkTileData>,
     transform: &'static GlobalTransform,
-    layer: Option<&'static BlendedTilemapLayer>,
-    settings: Option<&'static BlendedTilemapSettings>,
     material: Option<&'static MeshMaterial2d<BlendedTilemapMaterial>>,
     stock_material: Has<MeshMaterial2d<TilemapChunkMaterial>>,
 }
@@ -38,8 +36,6 @@ type ChunkChangedFilter = (
         Changed<TilemapChunk>,
         Changed<TilemapChunkTileData>,
         Changed<GlobalTransform>,
-        Changed<BlendedTilemapLayer>,
-        Changed<BlendedTilemapSettings>,
     )>,
 );
 
@@ -58,8 +54,7 @@ pub(crate) struct ChunkChanges<'w, 's> {
     removed_stock_tilemap_chunks: RemovedComponents<'w, 's, TilemapChunk>,
     blended_chunks: RemovedComponents<'w, 's, BlendedTilemapChunk>,
     tiles: RemovedComponents<'w, 's, TilemapChunkTileData>,
-    layers: RemovedComponents<'w, 's, BlendedTilemapLayer>,
-    settings: RemovedComponents<'w, 's, BlendedTilemapSettings>,
+    layers: Res<'w, BlendedTilemapLayers>,
 }
 
 #[derive(SystemParam)]
@@ -110,8 +105,13 @@ pub(crate) fn sync_chunks(
     pending.extend(chunk_changes.blended_chunks.read());
     pending.extend(chunk_changes.removed_stock_tilemap_chunks.read());
     pending.extend(chunk_changes.tiles.read());
-    pending.extend(chunk_changes.layers.read());
-    pending.extend(chunk_changes.settings.read());
+
+    // A layer can change or disappear while all its chunk components remain unchanged.
+    let layers = &chunk_changes.layers;
+
+    if layers.is_changed() {
+        pending.extend(chunk_index.entities());
+    }
 
     for id in pending.drain() {
         // Check that the chunk still exists and is valid.
@@ -152,17 +152,13 @@ pub(crate) fn sync_chunks(
         let recreate = old.is_none() || item.chunk.is_changed() || item.stock_material;
 
         // Calculate the chunk's world-space placement.
-        let placement = ChunkPlacement::new(&item.chunk, item.transform, item.layer.copied().unwrap_or_default());
+        let placement = ChunkPlacement::new(&item.chunk, item.transform);
 
         // Update the spatial index.
         chunk_index.set(id, placement, &mut dirty_chunks.halos);
 
         // Calculate shader uniforms.
-        let params = BlendedTilemapUniform::new(
-            placement.chunk_origin,
-            item.settings.copied().unwrap_or_default(),
-            item.chunk.alpha_mode,
-        );
+        let params = BlendedTilemapUniform::new(placement.chunk_origin, layers.get(item.chunk.layer), item.chunk.alpha_mode);
 
         // Update an existing material.
         if !recreate && let Some(mut material) = item.material.and_then(|m| chunk_assets.materials.get_mut(&m.0)) {

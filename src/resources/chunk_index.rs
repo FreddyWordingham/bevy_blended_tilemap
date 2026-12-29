@@ -17,6 +17,10 @@ impl ChunkIndex {
         self.placements.get(&ent).copied()
     }
 
+    pub fn entities(&self) -> impl Iterator<Item = Entity> + '_ {
+        self.placements.keys().copied()
+    }
+
     pub fn neighbours(&self, ent: Entity) -> impl Iterator<Item = (Entity, IVec2)> + '_ {
         let here = self.placements[&ent];
 
@@ -43,21 +47,21 @@ impl ChunkIndex {
         })
     }
 
-    pub fn remove(&mut self, entity: Entity, dirty: &mut EntityHashSet) -> bool {
-        let Some(old) = self.get(entity) else {
+    pub fn remove(&mut self, ent: Entity, dirty: &mut EntityHashSet) -> bool {
+        let Some(old) = self.get(ent) else {
             return false;
         };
 
-        dirty.extend(self.neighbours(entity).map(|(id, _)| id));
+        dirty.extend(self.neighbours(ent).map(|(id, _)| id));
 
-        self.placements.remove(&entity);
+        self.placements.remove(&ent);
 
         for cell in iter_cells(old.buckets(0.0)) {
             let key = (old.grid_key, cell);
 
             let bucket = self.buckets.get_mut(&key).unwrap();
 
-            bucket.retain(|&id| id != entity);
+            bucket.retain(|&id| id != ent);
 
             if bucket.is_empty() {
                 self.buckets.remove(&key);
@@ -67,22 +71,22 @@ impl ChunkIndex {
         true
     }
 
-    pub fn set(&mut self, entity: Entity, new: ChunkPlacement, dirty: &mut EntityHashSet) {
-        if self.get(entity) == Some(new) {
+    pub fn set(&mut self, ent: Entity, new: ChunkPlacement, dirty: &mut EntityHashSet) {
+        if self.get(ent) == Some(new) {
             return;
         }
 
-        self.remove(entity, dirty);
+        self.remove(ent, dirty);
 
-        self.placements.insert(entity, new);
+        self.placements.insert(ent, new);
 
         for cell in iter_cells(new.buckets(0.0)) {
-            self.buckets.entry((new.grid_key, cell)).or_default().push(entity);
+            self.buckets.entry((new.grid_key, cell)).or_default().push(ent);
         }
 
-        dirty.insert(entity);
+        dirty.insert(ent);
 
-        dirty.extend(self.neighbours(entity).map(|(id, _)| id));
+        dirty.extend(self.neighbours(ent).map(|(id, _)| id));
     }
 }
 

@@ -1,6 +1,6 @@
 use bevy::render::render_resource::ShaderType;
 
-use crate::components::NoiseSettings;
+use crate::types::NoiseSettings;
 
 #[derive(ShaderType, Clone, Copy, PartialEq)]
 pub(super) struct NoiseUniform {

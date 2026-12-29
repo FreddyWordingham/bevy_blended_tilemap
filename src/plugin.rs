@@ -7,10 +7,11 @@ use bevy::{
 };
 
 use crate::{
-    components::{BlendedTilemapChunk, BlendedTilemapLayer, BlendedTilemapSettings, NoiseSettings},
+    components::BlendedTilemapChunk,
     materials::BlendedTilemapMaterial,
-    resources::{ChunkIndex, DirtyChunks},
+    resources::{BlendedTilemapLayers, ChunkIndex, DirtyChunks},
     systems::{sync_chunks, update_textures},
+    types::{BlendedTilemapLayer, BlendedTilemapSettings, NoiseSettings},
 };
 
 pub struct BlendedTilemapPlugin;
@@ -26,9 +27,10 @@ impl Plugin for BlendedTilemapPlugin {
             .register_type::<BlendedTilemapLayer>()
             .register_type::<BlendedTilemapSettings>()
             .register_type::<NoiseSettings>()
-            .init_resource::<TilemapChunkMeshCache>()
+            .init_resource::<BlendedTilemapLayers>()
             .init_resource::<ChunkIndex>()
             .init_resource::<DirtyChunks>()
+            .init_resource::<TilemapChunkMeshCache>()
             .add_systems(
                 PostUpdate,
                 (sync_chunks, update_textures)

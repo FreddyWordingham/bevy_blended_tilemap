@@ -6,9 +6,14 @@ mod systems;
 mod types;
 mod uniforms;
 
-pub use components::{BlendedTilemapChunk, BlendedTilemapLayer, BlendedTilemapSettings, NoiseSettings};
+pub use components::BlendedTilemapChunk;
 pub use plugin::BlendedTilemapPlugin;
+pub use resources::BlendedTilemapLayers;
+pub use types::{BlendedTilemapLayer, BlendedTilemapSettings, NoiseSettings};
 
 pub mod prelude {
-    pub use crate::{BlendedTilemapChunk, BlendedTilemapLayer, BlendedTilemapPlugin, BlendedTilemapSettings, NoiseSettings};
+    pub use crate::{
+        BlendedTilemapChunk, BlendedTilemapLayer, BlendedTilemapLayers, BlendedTilemapPlugin, BlendedTilemapSettings,
+        NoiseSettings,
+    };
 }

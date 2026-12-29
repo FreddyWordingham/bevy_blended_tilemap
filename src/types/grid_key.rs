@@ -1,6 +1,6 @@
 use bevy::prelude::*;
 
-use crate::components::BlendedTilemapLayer;
+use crate::types::BlendedTilemapLayer;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub(crate) struct GridKey {

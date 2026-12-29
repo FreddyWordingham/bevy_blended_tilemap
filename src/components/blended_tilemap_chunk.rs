@@ -3,6 +3,8 @@ use bevy::{
     sprite_render::{AlphaMode2d, TilemapChunkTileData},
 };
 
+use crate::types::BlendedTilemapLayer;
+
 #[derive(Component, Clone, Debug, Default, Reflect, FromTemplate)]
 #[reflect(Component, Clone, Debug, Default)]
 #[component(immutable)]
@@ -12,6 +14,7 @@ pub struct BlendedTilemapChunk {
     pub tile_display_size: UVec2,
     pub tileset: Handle<Image>,
     pub alpha_mode: AlphaMode2d,
+    pub layer: BlendedTilemapLayer,
 }
 
 impl BlendedTilemapChunk {

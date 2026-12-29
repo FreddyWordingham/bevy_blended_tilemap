@@ -1,6 +1,6 @@
 use bevy::{prelude::*, render::render_resource::ShaderType, sprite_render::AlphaMode2d};
 
-use crate::{components::BlendedTilemapSettings, uniforms::NoiseUniform};
+use crate::{types::BlendedTilemapSettings, uniforms::NoiseUniform};
 
 #[derive(ShaderType, Clone, Copy, PartialEq)]
 pub(crate) struct BlendedTilemapUniform {

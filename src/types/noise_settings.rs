@@ -1,7 +1,7 @@
 use bevy::prelude::*;
 
-#[derive(Component, Clone, Copy, Debug, PartialEq, Reflect, FromTemplate)]
-#[reflect(Component, Clone, Debug, Default, PartialEq)]
+#[derive(Clone, Copy, Debug, PartialEq, Reflect, FromTemplate)]
+#[reflect(Clone, Debug, Default, PartialEq)]
 pub struct NoiseSettings {
     pub seed: u32,
     pub amplitude: f32,
