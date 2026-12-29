@@ -1,7 +1,15 @@
 [package]
 name = "bevy_blended_tilemap"
+description = "A Bevy plugin for GPU-accelerated 2D terrain blending across tilemap chunks"
+authors = ["Freddy Wordingham"]
 version = "0.0.0"
 edition = "2024"
+license = "MIT"
+repository = "https://github.com/FreddyWordingham/bevy_blended_tilemap"
+keywords = ["bevy", "tilemap", "terrain", "blending", "2d"]
+categories = ["game-development", "graphics", "rendering"]
+readme = "README.md"
+documentation = "https://docs.rs/bevy_blended_tilemap"
 
 [dependencies]
 bevy = { version = "0.20", default-features = false, features = [
