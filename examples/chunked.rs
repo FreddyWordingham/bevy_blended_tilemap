@@ -8,14 +8,19 @@ use bevy_blended_tilemap::{BlendedTilemapChunk, BlendedTilemapPlugin};
 mod shared;
 use shared::{ControlPlugin, spawn_camera};
 
-const TILE_SIZE: u32 = 32;
+const TILE_SIZE: UVec2 = UVec2::splat(32);
+const TILES_PER_MAP_AXIS: u32 = 16;
 const TILES_PER_CHUNK_AXIS: u32 = 4;
+const CHUNKS_PER_AXIS: u32 = {
+    assert!(TILES_PER_CHUNK_AXIS > 0 && TILES_PER_MAP_AXIS.is_multiple_of(TILES_PER_CHUNK_AXIS));
+    TILES_PER_MAP_AXIS / TILES_PER_CHUNK_AXIS
+};
 
 // Atlas layers: 0 water, 1 sand, 2 soil, 3 grass, 4 rock, 5 snow.
 // Rows run south to north.
 // Columns run west to east.
 #[rustfmt::skip]
-const MAP: [u16; 16 * 16] = [
+const MAP: [u16; TILES_PER_MAP_AXIS.pow(2) as usize] = [
     0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
     0, 0, 0, 0, 0, 0, 1, 1, 0, 0, 0, 1, 0, 0, 0, 0,
     0, 0, 0, 0, 1, 1, 3, 3, 1, 1, 1, 3, 1, 0, 0, 0,
@@ -41,7 +46,7 @@ fn main() {
             BlendedTilemapPlugin,
             ControlPlugin {
                 tile_size: TILE_SIZE,
-                map_size: 16,
+                map_size: TILES_PER_MAP_AXIS,
             },
         ))
         .add_systems(Startup, (spawn_camera, spawn_tilemap))
@@ -49,14 +54,8 @@ fn main() {
         .run();
 }
 
+#[allow(clippy::needless_pass_by_value)]
 fn spawn_tilemap(mut commands: Commands, assets: Res<AssetServer>) {
-    let tiles_per_map_axis = MAP.len().isqrt();
-    let tiles_per_chunk_axis = TILES_PER_CHUNK_AXIS as usize;
-    let chunks_per_axis = tiles_per_map_axis / tiles_per_chunk_axis;
-
-    assert_eq!(tiles_per_map_axis * tiles_per_map_axis, MAP.len());
-    assert!(tiles_per_chunk_axis > 0 && tiles_per_map_axis.is_multiple_of(tiles_per_chunk_axis));
-
     let tileset = assets
         .load_builder()
         .with_settings(|settings: &mut ImageLoaderSettings| {
@@ -64,18 +63,20 @@ fn spawn_tilemap(mut commands: Commands, assets: Res<AssetServer>) {
         })
         .load("atlas.png");
 
-    let chunk_width = (TILES_PER_CHUNK_AXIS * TILE_SIZE) as f32;
-    let chunk_centre = |c: usize| (c as f32 + 0.5 - chunks_per_axis as f32 / 2.0) * chunk_width;
-    for cy in 0..chunks_per_axis {
-        for cx in 0..chunks_per_axis {
-            let x0 = cx * tiles_per_chunk_axis;
-            let y0 = cy * tiles_per_chunk_axis;
+    let chunk_size = chunk_display_size();
+    let half_map = (TILE_SIZE * TILES_PER_MAP_AXIS).as_vec2() * 0.5;
 
-            let mut tiles = Vec::with_capacity(tiles_per_chunk_axis * tiles_per_chunk_axis);
+    for cy in 0..CHUNKS_PER_AXIS {
+        for cx in 0..CHUNKS_PER_AXIS {
+            let centre = (UVec2::new(cx, cy).as_vec2() + 0.5) * chunk_size - half_map;
 
-            for y in y0..y0 + tiles_per_chunk_axis {
-                for x in x0..x0 + tiles_per_chunk_axis {
-                    let index = MAP[y * tiles_per_map_axis + x];
+            let x0 = cx * TILES_PER_CHUNK_AXIS;
+            let y0 = cy * TILES_PER_CHUNK_AXIS;
+
+            let mut tiles = Vec::with_capacity(TILES_PER_CHUNK_AXIS.pow(2) as usize);
+            for y in y0..y0 + TILES_PER_CHUNK_AXIS {
+                for x in x0..x0 + TILES_PER_CHUNK_AXIS {
+                    let index = MAP[(y * TILES_PER_MAP_AXIS + x) as usize];
                     tiles.push(Some(TileData::from_tileset_index(index)));
                 }
             }
@@ -83,12 +84,12 @@ fn spawn_tilemap(mut commands: Commands, assets: Res<AssetServer>) {
             commands.spawn((
                 BlendedTilemapChunk {
                     chunk_size: UVec2::splat(TILES_PER_CHUNK_AXIS),
-                    tile_display_size: UVec2::splat(TILE_SIZE),
+                    tile_display_size: TILE_SIZE,
                     tileset: tileset.clone(),
                     ..default()
                 },
                 TilemapChunkTileData(tiles),
-                Transform::from_xyz(chunk_centre(cx), chunk_centre(cy), 0.0),
+                Transform::from_translation(centre.extend(0.0)),
             ));
         }
     }
@@ -97,8 +98,12 @@ fn spawn_tilemap(mut commands: Commands, assets: Res<AssetServer>) {
 fn draw_chunk_gizmo(mut gizmos: Gizmos) {
     gizmos.grid_2d(
         Isometry2d::IDENTITY,
-        UVec2::splat(16 / TILES_PER_CHUNK_AXIS),
-        Vec2::splat((TILES_PER_CHUNK_AXIS * TILE_SIZE) as f32),
+        UVec2::splat(CHUNKS_PER_AXIS),
+        chunk_display_size(),
         LinearRgba::gray(0.05),
     );
+}
+
+fn chunk_display_size() -> Vec2 {
+    (TILE_SIZE * TILES_PER_CHUNK_AXIS).as_vec2()
 }

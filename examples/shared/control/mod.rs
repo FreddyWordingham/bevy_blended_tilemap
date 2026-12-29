@@ -18,16 +18,16 @@ struct Controls {
     noise_muted: bool,
 }
 
-pub struct ControlPlugin {
-    pub tile_size: u32,
-    pub map_size: u32,
+pub(crate) struct ControlPlugin {
+    pub(crate) tile_size: UVec2,
+    pub(crate) map_size: u32,
 }
 
 impl Plugin for ControlPlugin {
     fn build(&self, app: &mut App) {
         let update_panel = panel::update.run_if(resource_changed::<Controls>);
         app.insert_resource(Grid {
-            tile_size: Vec2::splat(self.tile_size as f32),
+            tile_size: self.tile_size.as_vec2(),
             map_size: UVec2::splat(self.map_size),
         })
         .add_systems(Startup, panel::spawn)
@@ -39,6 +39,7 @@ impl Plugin for ControlPlugin {
     }
 }
 
+#[allow(clippy::needless_pass_by_value)]
 fn initialize_controls(mut commands: Commands, layers: Res<BlendedTilemapLayers>) {
     commands.insert_resource(Controls {
         settings: layers.get(LAYER),
@@ -80,6 +81,7 @@ fn read_controls(mut keyboard: MessageReader<KeyboardInput>, mut controls: ResMu
     controls.set_if_neq(next);
 }
 
+#[allow(clippy::needless_pass_by_value)]
 fn apply_settings(controls: Res<Controls>, mut layers: ResMut<BlendedTilemapLayers>) {
     if !controls.is_changed() {
         return;
@@ -96,6 +98,7 @@ fn apply_settings(controls: Res<Controls>, mut layers: ResMut<BlendedTilemapLaye
     }
 }
 
+#[allow(clippy::needless_pass_by_value)]
 fn draw_grid_gizmo(mut gizmos: Gizmos, controls: Res<Controls>, grid: Res<Grid>) {
     if controls.grid_visible {
         gizmos.grid_2d(Isometry2d::IDENTITY, grid.map_size, grid.tile_size, LinearRgba::gray(0.0));

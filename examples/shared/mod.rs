@@ -1,5 +1,5 @@
 mod camera;
 mod control;
 
-pub use camera::spawn_camera;
-pub use control::ControlPlugin;
+pub(crate) use camera::spawn_camera;
+pub(crate) use control::ControlPlugin;

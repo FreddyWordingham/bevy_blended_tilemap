@@ -8,7 +8,7 @@ use bevy_blended_tilemap::{BlendedTilemapChunk, BlendedTilemapPlugin};
 mod shared;
 use shared::{ControlPlugin, spawn_camera};
 
-const TILE_SIZE: u32 = 256;
+const TILE_SIZE: UVec2 = UVec2::splat(256);
 const TILES_PER_CHUNK_AXIS: u32 = 2;
 
 fn main() {
@@ -43,20 +43,16 @@ fn spawn_tilemap(mut commands: Commands, mut images: ResMut<Assets<Image>>) {
         default(),
     ));
 
-    let mut tile_data = Vec::with_capacity(TILES_PER_CHUNK_AXIS.pow(2) as usize);
-    for y in 0..TILES_PER_CHUNK_AXIS as u16 {
-        for x in 0..TILES_PER_CHUNK_AXIS as u16 {
-            tile_data.push(Some(TileData {
-                tileset_index: (x + (y * TILES_PER_CHUNK_AXIS as u16)) % 4,
-                ..default()
-            }));
-        }
-    }
+    let tile_data = (0..4)
+        .cycle()
+        .take(TILES_PER_CHUNK_AXIS.pow(2) as usize)
+        .map(|index| Some(TileData::from_tileset_index(index)))
+        .collect();
 
     commands.spawn((
         BlendedTilemapChunk {
             chunk_size: UVec2::splat(TILES_PER_CHUNK_AXIS),
-            tile_display_size: UVec2::splat(TILE_SIZE),
+            tile_display_size: TILE_SIZE,
             tileset,
             ..default()
         },

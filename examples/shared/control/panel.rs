@@ -19,7 +19,7 @@ pub(super) enum Readout {
 }
 
 pub(super) fn spawn(mut commands: Commands) {
-    use Readout::*;
+    use Readout::{Amplitude, BlendWidth, Blending, Frequency, Noise, Octaves, Seed, TileGrid};
 
     commands
         .spawn((
@@ -51,6 +51,7 @@ pub(super) fn spawn(mut commands: Commands) {
         });
 }
 
+#[allow(clippy::needless_pass_by_value)]
 pub(super) fn update(controls: Res<Controls>, mut readouts: Query<(&Readout, &mut Text)>) {
     let settings = controls.settings;
     let noise = settings.noise;
