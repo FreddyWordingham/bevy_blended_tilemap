@@ -5,8 +5,8 @@ use bevy::{
 };
 use bevy_blended_tilemap::{BlendedTilemapChunk, BlendedTilemapPlugin, BlendedTilemapSettings};
 
-const TILES_PER_CHUNK_AXIS: u32 = 2;
 const TILE_SIZE: u32 = 256;
+const TILES_PER_CHUNK_AXIS: u32 = 2;
 
 fn main() {
     App::new()

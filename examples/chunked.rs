@@ -6,6 +6,7 @@ use bevy::{
 use bevy_blended_tilemap::{BlendedTilemapChunk, BlendedTilemapPlugin, BlendedTilemapSettings};
 
 const TILE_SIZE: u32 = 32;
+const TILES_PER_CHUNK_AXIS: u32 = 4;
 
 // Atlas layers: 0 water, 1 sand, 2 soil, 3 grass, 4 rock, 5 snow.
 // Rows run south to north.
@@ -42,8 +43,12 @@ fn spawn_camera(mut commands: Commands) {
 }
 
 fn spawn_tilemap(mut commands: Commands, assets: Res<AssetServer>) {
-    let tiles_per_chunk_axis = MAP.len().isqrt();
-    assert!(tiles_per_chunk_axis.pow(2) == MAP.len(), "MAP must be a square array");
+    let tiles_per_map_axis = MAP.len().isqrt();
+    let tiles_per_chunk_axis = TILES_PER_CHUNK_AXIS as usize;
+    let chunks_per_axis = tiles_per_map_axis / tiles_per_chunk_axis;
+
+    assert_eq!(tiles_per_map_axis * tiles_per_map_axis, MAP.len());
+    assert!(tiles_per_chunk_axis > 0 && tiles_per_map_axis.is_multiple_of(tiles_per_chunk_axis));
 
     let tileset = assets
         .load_builder()
@@ -52,21 +57,35 @@ fn spawn_tilemap(mut commands: Commands, assets: Res<AssetServer>) {
         })
         .load("atlas.png");
 
-    let tile_data = MAP
-        .iter()
-        .map(|&index| {
-            Some(TileData {
-                tileset_index: index,
-                ..default()
-            })
-        })
-        .collect::<Vec<_>>();
-
     let chunk = BlendedTilemapChunk {
-        chunk_size: UVec2::splat(tiles_per_chunk_axis as u32),
+        chunk_size: UVec2::splat(TILES_PER_CHUNK_AXIS),
         tile_display_size: UVec2::splat(TILE_SIZE),
         tileset,
         ..default()
     };
-    commands.spawn((chunk, TilemapChunkTileData(tile_data), BlendedTilemapSettings::default()));
+
+    let chunk_width = (TILES_PER_CHUNK_AXIS * TILE_SIZE) as f32;
+    let chunk_centre = |c: usize| (c as f32 + 0.5 - chunks_per_axis as f32 / 2.0) * chunk_width;
+    for cy in 0..chunks_per_axis {
+        for cx in 0..chunks_per_axis {
+            let x0 = cx * tiles_per_chunk_axis;
+            let y0 = cy * tiles_per_chunk_axis;
+
+            let mut tiles = Vec::with_capacity(tiles_per_chunk_axis * tiles_per_chunk_axis);
+
+            for y in y0..y0 + tiles_per_chunk_axis {
+                for x in x0..x0 + tiles_per_chunk_axis {
+                    let index = MAP[y * tiles_per_map_axis + x];
+                    tiles.push(Some(TileData::from_tileset_index(index)));
+                }
+            }
+
+            commands.spawn((
+                chunk.clone(),
+                TilemapChunkTileData(tiles),
+                BlendedTilemapSettings::default(),
+                Transform::from_xyz(chunk_centre(cx), chunk_centre(cy), 0.0),
+            ));
+        }
+    }
 }
