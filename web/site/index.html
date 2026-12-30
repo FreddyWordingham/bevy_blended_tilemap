@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Bevy Blended Tilemap · Island editor</title>
+  <meta name="description" content="Paint a procedural island and tune terrain blending and noise in real time with Bevy Blended Tilemap.">
+  <link rel="icon" href="./logo.svg">
+  <link rel="stylesheet" href="./style.css">
+  <script type="module" src="./app.mjs"></script>
+</head>
+<body>
+  <header>
+    <img src="./logo.svg" width="36" height="36" alt="">
+    <h1>Bevy Blended Tilemap</h1>
+    <a class="version" href="https://crates.io/crates/bevy_blended_tilemap" target="_blank" rel="noopener">v0.1.0</a>
+    <nav aria-label="Project">
+      <a href="https://docs.rs/bevy_blended_tilemap/" aria-label="Documentation" target="_blank" rel="noopener" data-icon="book"><span>Docs</span></a>
+      <a href="https://github.com/FreddyWordingham/bevy_blended_tilemap" aria-label="GitHub" target="_blank" rel="noopener" data-icon="git"><span>GitHub</span></a>
+    </nav>
+    <button id="new" class="primary" data-icon="shuffle">New island</button>
+  </header>
+
+  <main>
+    <aside id="settings" class="panel" aria-label="Blend settings">
+      <div class="panel-title">
+        <h2 data-icon="settings">Blend settings</h2>
+        <button id="reset" class="icon" data-icon="reset" title="Reset settings (Backspace)" aria-label="Reset settings"></button>
+      </div>
+      <div class="group">
+        <label class="switch">Blending <input id="enabled" type="checkbox" role="switch" checked></label>
+        <div id="width-control"></div>
+      </div>
+      <div class="group">
+        <label class="switch">Noise <input id="noise" type="checkbox" role="switch" checked></label>
+        <div id="noise-controls"></div>
+        <div class="seed-row">
+          <label for="seed">Noise seed</label>
+          <input id="seed" type="number" min="0" max="4294967295" step="1" value="0" inputmode="numeric">
+          <button class="icon" id="roll" data-icon="dice" title="Randomize noise seed" aria-label="Randomize noise seed"></button>
+        </div>
+      </div>
+    </aside>
+
+    <section id="stage" aria-label="Island map">
+      <div id="view">
+        <div id="plane">
+          <canvas id="map" aria-label="Island rendered by Bevy" tabindex="-1"></canvas>
+          <canvas id="overlay" width="1280" height="1280" tabindex="0" aria-label="Terrain editor. Use arrow keys to move and Enter to apply the current tool."></canvas>
+        </div>
+      </div>
+      <div id="loading" role="status">
+        <img src="./logo.svg" width="50" height="50" alt="">
+        <strong id="progress">Loading the Bevy renderer…</strong>
+        <div class="loader"></div>
+        <noscript>Enable JavaScript to run this editor.</noscript>
+      </div>
+      <div id="toolbar" role="group" aria-label="Map tools">
+        <button id="undo" class="icon" data-icon="undo" aria-label="Undo" title="Undo (Ctrl / ⌘ Z)" disabled></button>
+        <button id="redo" class="icon" data-icon="redo" aria-label="Redo" title="Redo (Ctrl / ⌘ Shift Z)" disabled></button>
+        <i></i>
+        <button id="pan" class="icon" data-tool="pan" data-icon="pan" aria-label="Pan" title="Pan (P) or middle drag" aria-pressed="false"></button>
+        <button id="grid" class="icon" data-icon="grid" aria-label="Tile grid" title="Tile grid (G)" aria-pressed="false"></button>
+        <i></i>
+        <button id="out" class="icon" data-icon="minus" aria-label="Zoom out" title="Zoom out (−)"></button>
+        <button id="percent" aria-label="Reset zoom" title="Reset zoom">100%</button>
+        <button id="in" class="icon" data-icon="plus" aria-label="Zoom in" title="Zoom in (+)"></button>
+        <button id="fit" class="icon" data-icon="fit" aria-label="Fit map" title="Fit map (0)"></button>
+      </div>
+    </section>
+
+    <div id="tabs">
+      <button data-panel="settings" data-icon="settings" aria-pressed="false">Blend settings</button>
+      <button data-panel="terrain" data-icon="terrain" aria-pressed="true">Terrain</button>
+    </div>
+    <aside id="terrain" class="panel" aria-label="Terrain editor">
+      <div class="panel-title"><h2 data-icon="terrain">Terrain editor</h2></div>
+      <div class="group">
+        <div class="tools" role="group" aria-label="Paint tool">
+          <button data-tool="brush" data-icon="brush" title="Brush (B)">Brush</button>
+          <button data-tool="fill" data-icon="fill" title="Flood fill (K)">Fill</button>
+          <button data-tool="pick" data-icon="pick" title="Sample terrain (I)">Pick</button>
+        </div>
+        <div id="brush-control"></div>
+      </div>
+      <div class="group">
+        <h3>Terrain</h3>
+        <div id="palette" role="group" aria-label="Terrain palette"></div>
+      </div>
+    </aside>
+  </main>
+
+  <footer>
+    <span class="dimensions" data-icon="tile">40 × 40 tiles</span>
+    <span id="position"></span>
+    <button id="island" title="Set island seed"></button>
+    <button id="shortcuts" data-icon="key" aria-label="Keyboard shortcuts">Shortcuts</button>
+  </footer>
+
+  <dialog id="help" aria-labelledby="help-title">
+    <div class="panel-title">
+      <h2 id="help-title" data-icon="key">Keyboard shortcuts</h2>
+      <button class="icon close" data-icon="close" aria-label="Close"></button>
+    </div>
+    <dl>
+      <dt>Toggle blending</dt><dd>Space</dd>
+      <dt>Toggle noise / grid</dt><dd>N / G</dd>
+      <dt>Blend width + / −</dt><dd>Q / A</dd>
+      <dt>Amplitude + / −</dt><dd>W / S</dd>
+      <dt>Frequency + / −</dt><dd>E / D</dd>
+      <dt>Octaves + / −</dt><dd>R / F</dd>
+      <dt>Noise seed + / −</dt><dd>T / H</dd>
+      <dt>Reset settings</dt><dd>Backspace</dd>
+      <dt>Select terrain</dt><dd>1 – 6</dd>
+      <dt>Brush / Fill / Pick / Pan</dt><dd>B / K / I / P</dd>
+      <dt>Brush size</dt><dd>[ / ]</dd>
+      <dt>Zoom / Fit map</dt><dd>− + / 0</dd>
+      <dt>Undo / Redo</dt><dd>Ctrl or ⌘ Z / ⇧ Z</dd>
+      <dt>Move / Apply tool</dt><dd>Arrows / Enter</dd>
+    </dl>
+    <p>Scroll to zoom, middle-drag to pan, or right-click a tile to sample it. You can undo a new island, too.</p>
+  </dialog>
+  <dialog id="generator" aria-labelledby="generator-title">
+    <form>
+      <div class="panel-title">
+        <h2 id="generator-title" data-icon="terrain">Island seed</h2>
+        <button type="button" class="icon close" data-icon="close" aria-label="Close"></button>
+      </div>
+      <p>Generate the same coastline and mountains from a seed. You can undo this to recover your edits.</p>
+      <div class="seed-row">
+        <input id="map-seed" aria-label="Island seed" type="number" min="0" max="4294967295" required inputmode="numeric">
+        <button class="primary" type="submit">Generate</button>
+      </div>
+    </form>
+  </dialog>
+</body>
+</html>
