@@ -32,8 +32,9 @@ naga = { version = "30", features = ["wgsl-in"] }
 wesl = { version = "0.6", features = ["eval"] }
 
 [lints.rust]
-unsafe_code = "forbid"
+missing_docs = "warn"
 unreachable_pub = "deny"
+unsafe_code = "forbid"
 
 [lints.clippy]
 absolute_paths = "deny"
