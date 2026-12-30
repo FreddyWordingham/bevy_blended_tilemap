@@ -12,7 +12,7 @@ A [Bevy](https://bevy.org/) plugin that blends 2D terrain textures on the GPU, i
 It preserves Bevy's tile data structures, coordinate conventions and configuration fields while adding GPU-accelerated terrain blending for more natural-looking maps:
 
 <div align="center">
-    <image src="./docs/blending.webp" alt="Blended Tilemap Example" />
+    <img src="./docs/blending.webp" alt="Blended Tilemap Example" />
     <p>The same island rendered with square tiles, blended edges, and blended edges with noise</p>
 </div>
 
@@ -27,7 +27,7 @@ cargo add bevy_blended_tilemap
 The example below creates a 2×2 map with water tiles and sand tiles diagonally opposite one another:
 
 <div align="center">
-    <image src="./docs/preview.png" alt="Quick start Example" width="200px" />
+    <img src="./docs/preview.png" alt="Quick start Example" width="200px" />
 </div>
 
 It generates the textures in memory, so you can paste it into `src/main.rs` and run `cargo run` without downloading assets.
