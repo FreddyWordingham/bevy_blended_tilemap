@@ -1,3 +1,5 @@
+//! The README quick start, with water and sand textures generated in memory.
+
 use bevy::{
     prelude::*,
     render::render_resource::{Extent3d, TextureDimension, TextureFormat},

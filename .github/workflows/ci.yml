@@ -41,10 +41,22 @@ jobs:
       - name: Install stable Rust
         run: rustup toolchain install stable --profile minimal --no-self-update
 
+      - name: Install rustfmt and Clippy
+        if: runner.os == 'Linux'
+        run: rustup component add rustfmt clippy
+
+      - name: Check formatting
+        if: runner.os == 'Linux'
+        run: cargo fmt --all -- --check
+
       - name: Cache Cargo dependencies
         uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
         with:
           save-if: ${{ github.ref == 'refs/heads/main' }}
+
+      - name: Run Clippy
+        if: runner.os == 'Linux'
+        run: cargo clippy --locked --all-targets -- -D warnings
 
       # Build separately so the examples' extra Bevy features cannot mask missing dependencies.
       - name: Build library

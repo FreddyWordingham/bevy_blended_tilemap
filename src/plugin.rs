@@ -14,6 +14,7 @@ use crate::{
     types::{BlendedTilemapLayer, BlendedTilemapSettings, NoiseSettings},
 };
 
+/// Registers the tilemap renderer and keeps neighbouring chunk borders in sync.
 pub struct BlendedTilemapPlugin;
 
 impl Plugin for BlendedTilemapPlugin {

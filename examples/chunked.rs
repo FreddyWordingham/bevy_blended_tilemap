@@ -1,3 +1,5 @@
+//! Explore terrain blending across the sixteen chunks of an island map.
+
 use bevy::{
     image::{ImageArrayLayout, ImageLoaderSettings},
     prelude::*,

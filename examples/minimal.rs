@@ -1,3 +1,5 @@
+//! Adjust blending between four solid colours on a single 2×2 chunk.
+
 use bevy::{
     prelude::*,
     render::render_resource::{Extent3d, TextureDimension, TextureFormat},
