@@ -9,11 +9,16 @@
 A [Bevy](https://bevy.org/) plugin that blends 2D terrain textures on the GPU, including across chunk boundaries.
 
 `BlendedTilemapChunk` is designed as a drop-in replacement for Bevy's built-in `TilemapChunk`.
-It preserves Bevy's tile data structures, coordinate conventions and configuration fields while adding GPU-accelerated terrain blending for more natural-looking maps:
+It preserves Bevy's tile data structures, coordinate conventions and configuration fields while adding GPU-accelerated terrain blending for more natural-looking maps.
 
 <div align="center">
-    <img src="./docs/blending.webp" alt="Blended Tilemap Example" />
-    <p>The same island rendered with square tiles, blended edges, and blended edges with noise</p>
+    <picture>
+        <source media="(prefers-reduced-motion: reduce)" srcset="./docs/after.webp" />
+        <img src="./docs/comparison.webp" width="456" alt="The same island with square tile edges before blending and a smooth, irregular coastline after blending." />
+    </picture>
+    <p>
+        <a href="https://freddywordingham.github.io/bevy_blended_tilemap/">Try it here!</a>
+    </p>
 </div>
 
 ## Quick start
@@ -27,7 +32,7 @@ cargo add bevy_blended_tilemap
 The example below creates a 2×2 map with water tiles and sand tiles diagonally opposite one another:
 
 <div align="center">
-    <img src="./docs/preview.png" alt="Quick start Example" width="200px" />
+    <img src="./docs/preview.webp" alt="Four tiles with blended water and sand" width="200" />
 </div>
 
 It generates the textures in memory, so you can paste it into `src/main.rs` and run `cargo run` without downloading assets.

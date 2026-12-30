@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Bevy Blended Tilemap · Before and after</title>
+  <meta name="description" content="Compare square tiles with blended terrain on the same island.">
+  <link rel="icon" href="./logo.svg">
+  <link rel="stylesheet" href="./style.css">
+  <link rel="stylesheet" href="./compare.css">
+</head>
+<body>
+  <header>
+    <img src="./logo.svg" width="36" height="36" alt="">
+    <h1>Bevy Blended Tilemap</h1>
+    <a class="version" href="https://crates.io/crates/bevy_blended_tilemap" target="_blank" rel="noopener">v__CRATE_VERSION__</a>
+    <a class="primary" href="./">Open editor
+      <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-6-6 6 6-6 6"/></svg>
+    </a>
+  </header>
+  <main>
+    <figure>
+      <div class="views" role="group" aria-label="Comparison views">
+        <button value="100" data-icon="grid" aria-pressed="false">Before</button>
+        <button value="50" data-icon="compare" aria-pressed="true">Split</button>
+        <button value="0" data-icon="terrain" aria-pressed="false">After</button>
+      </div>
+      <div id="comparison">
+        <div class="images">
+          <img src="./after.webp" alt="The island with blended terrain and a gently uneven coastline">
+          <div class="before">
+            <img src="./before.webp" alt="The same island with square tiles and sharp edges">
+          </div>
+        </div>
+        <div class="divider" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 7-5 5 5 5m6-10 5 5-5 5"/></svg>
+        </div>
+        <input type="range" min="0" max="100" value="50" aria-label="Before and after" aria-describedby="hint">
+      </div>
+      <figcaption id="hint">Drag the divider or use the arrow keys to compare tile edges.</figcaption>
+    </figure>
+  </main>
+  <script type="module">
+    import { icon } from './icons.mjs';
+
+    const comparison = document.querySelector('#comparison');
+    const slider = comparison.querySelector('input');
+    const views = document.querySelectorAll('.views button');
+
+    function update() {
+      const before = slider.valueAsNumber;
+      comparison.style.setProperty('--split', before + '%');
+      slider.setAttribute('aria-valuetext', `${before}% square tiles, ${100 - before}% blended terrain`);
+      const activeView = before > 0 && before < 100 ? '50' : slider.value;
+      for (const button of views) {
+        button.setAttribute('aria-pressed', button.value === activeView);
+      }
+    }
+
+    for (const button of views) {
+      button.insertAdjacentHTML('afterbegin', icon(button.dataset.icon));
+      button.addEventListener('click', () => {
+        slider.value = button.value;
+        update();
+      });
+    }
+    slider.addEventListener('input', update);
+    update();
+  </script>
+</body>
+</html>

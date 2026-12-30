@@ -1,0 +1,77 @@
+body { height: auto; min-height: 100dvh; grid-template-rows: auto 1fr; }
+header { min-height: clamp(58px, 8vh, 68px); }
+header .primary { margin-left: auto; }
+main { grid-template: auto / 1fr; place-items: center; padding: 20px 24px; }
+figure {
+  width: min(100%, 724px, max(300px, 100dvh - 222px));
+  margin: 0;
+  display: grid;
+  gap: 16px;
+}
+.views {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  background: var(--panel);
+  border: 1px solid var(--line);
+  padding: 4px;
+  border-radius: 12px;
+}
+.views button { height: 36px; gap: 6px; }
+figcaption { text-align: center; text-wrap: balance; color: var(--muted); font-size: 14px; }
+
+#comparison {
+  --split: 50%;
+  --handle: 40px;
+  position: relative;
+  aspect-ratio: 1;
+  border-radius: 14px;
+  box-shadow: 0 8px 32px #0004;
+}
+#comparison:has(:focus-visible) { outline: 2px solid var(--mint); outline-offset: 4px; }
+.images { position: absolute; inset: 0; overflow: hidden; border-radius: inherit; }
+
+/* Align the same 724 × 724 area at (0, 3) in after and (2, 1) in before. */
+.images img { position: absolute; width: 100%; top: calc(-3 * 100% / 724); }
+.before { position: absolute; inset: 0; clip-path: inset(0 calc(100% - var(--split)) 0 0); }
+.before img {
+  width: calc(728 * 100% / 724);
+  left: calc(-2 * 100% / 724);
+  top: calc(-1 * 100% / 724);
+}
+.divider {
+  position: absolute;
+  left: var(--split);
+  transform: translateX(-50%);
+  height: 100%;
+  width: 3px;
+  background: white;
+  box-shadow: 0 0 5px #0008;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.divider svg {
+  width: var(--handle);
+  height: var(--handle);
+  padding: 8px;
+  color: var(--bg);
+  background: white;
+  border-radius: 50%;
+  box-shadow: 0 2px 10px #0005;
+}
+#comparison:is(:hover, :focus-within) .divider svg { background: var(--mint); }
+
+/* Match the native thumb's travel to the full image width, including both edges. */
+#comparison input {
+  position: absolute;
+  top: 0;
+  left: calc(var(--handle) / -2);
+  margin: 0;
+  width: calc(100% + var(--handle));
+  height: 100%;
+  opacity: 0;
+  cursor: ew-resize;
+  touch-action: pan-y;
+}
+#comparison input::-webkit-slider-thumb { width: var(--handle); }
+#comparison input::-moz-range-thumb { width: var(--handle); }

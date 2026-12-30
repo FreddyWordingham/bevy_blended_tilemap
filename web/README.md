@@ -21,6 +21,8 @@ python3 -m http.server 8000 --bind 127.0.0.1 --directory web/dist
 ```
 
 Open [localhost:8000](http://localhost:8000/).
+Select **Compare** to open the [before/after slider](http://localhost:8000/compare.html) in a separate tab.
+It uses `docs/before.webp` and `docs/after.webp` and runs without loading Bevy.
 The build recreates `web/dist`, which is ignored by Git.
 Rebuild after editing a file and reload the page.
 Use an HTTP server so the browser can load ES modules and WebAssembly.
@@ -33,7 +35,7 @@ Use an HTTP server so the browser can load ES modules and WebAssembly.
 3. Open the deployment URL shown by the workflow when it finishes.
 
 The workflow tests the editor, builds the app, and deploys only the contents of `web/dist`.
-Later pushes to `main` that change the app, renderer or atlas trigger a fresh build.
+Later pushes to `main` that change the app, renderer, atlas or comparison images trigger a fresh build.
 All browser assets use relative URLs, so a repository path such as `/bevy_blended_tilemap/` works without extra configuration.
 
 ## Explore and edit

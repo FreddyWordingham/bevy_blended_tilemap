@@ -8,6 +8,8 @@ on:
       - "web/**"
       - "src/**"
       - "assets/atlas.png"
+      - "docs/before.webp"
+      - "docs/after.webp"
       - "examples/quickstart.rs"
       - "Cargo.toml"
   workflow_dispatch:

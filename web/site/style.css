@@ -59,7 +59,7 @@ button[aria-pressed=true], button[aria-pressed=true]:hover:enabled {
   font-weight: 650;
   border-radius: 8px;
 }
-.primary:hover:enabled { color: #091d19; background: #a0f6d1; }
+.primary:hover:enabled, a.primary:hover { color: #091d19; background: #a0f6d1; }
 .primary:active:enabled { transform: translateY(1px); }
 header, footer {
   display: flex;
@@ -343,8 +343,11 @@ dialog p { color: var(--muted); margin: 0 var(--pad); font-size: 14px; }
   #settings #seed { height: 32px; }
   input[type=range] { margin-top: 1px; }
 }
+@media (max-width: 740px) {
+  header .version { display: none; }
+}
 @media (max-width: 680px) {
-  header .version, nav span, #position { display: none; }
+  nav span, #position { display: none; }
   .primary { height: 34px; padding-inline: 10px; font-size: 13px; gap: 7px; }
   nav { gap: 12px; }
   #toolbar .icon { width: 30px; height: 32px; }
@@ -360,8 +363,13 @@ dialog p { color: var(--muted); margin: 0 var(--pad); font-size: 14px; }
   nav a:first-child { display: none; }
   #shortcuts { font-size: 0; }
 }
+@media (max-width: 400px) {
+  nav a:last-child, .primary svg { display: none; }
+}
+@media (max-width: 335px) {
+  header img { display: none; }
+}
 @media (max-width: 384px) {
-  nav a, .primary svg { display: none; }
   #toolbar .icon { width: 26px; }
   #terrain .panel-title + .group { gap: 9px; }
   #terrain .group { padding: 8px; }
