@@ -14,7 +14,34 @@ use crate::{
     types::{BlendedTilemapLayer, BlendedTilemapSettings, NoiseSettings},
 };
 
-/// Registers the tilemap renderer and keeps neighbouring chunk borders in sync.
+/// Renders [`BlendedTilemapChunk`] entities and keeps neighbouring borders in sync.
+///
+/// Add this once after `DefaultPlugins`.
+/// The plugin embeds its shaders and initialises [`BlendedTilemapLayers`], so a startup system can configure layers before any chunks exist.
+///
+/// ```no_run
+/// use bevy::prelude::*;
+/// use bevy_blended_tilemap::prelude::*;
+///
+/// fn main() {
+///     App::new()
+///         .add_plugins((DefaultPlugins, BlendedTilemapPlugin))
+///         .add_systems(Startup, configure_ground)
+///         .run();
+/// }
+///
+/// fn configure_ground(mut layers: ResMut<BlendedTilemapLayers>) {
+///     let ground = layers.get_mut(BlendedTilemapLayer(0));
+///     ground.blend_width = 0.4;
+///     ground.noise.seed = 42;
+/// }
+/// ```
+///
+/// The plugin reads changes in `PostUpdate` after transform propagation.
+/// Make tile edits, transform changes and layer adjustments in `Update` to have them picked up in the same frame.
+///
+/// Bevy's built-in `TilemapChunk` and blended chunks can coexist on separate entities.
+/// If both components are on the same entity, the built-in renderer takes precedence.
 pub struct BlendedTilemapPlugin;
 
 impl Plugin for BlendedTilemapPlugin {

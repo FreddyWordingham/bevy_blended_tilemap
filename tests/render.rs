@@ -22,7 +22,8 @@ use bevy::{
 };
 use bevy_blended_tilemap::prelude::*;
 
-// Camera masks isolate the views. Distinct tilemap layers isolate neighbours and settings.
+// Camera masks isolate the views.
+// Distinct tilemap layers isolate neighbours and settings.
 const DISABLED: BlendedTilemapLayer = BlendedTilemapLayer(1);
 const WHOLE: BlendedTilemapLayer = BlendedTilemapLayer(2);
 const SPLIT: BlendedTilemapLayer = BlendedTilemapLayer(3);
@@ -226,8 +227,8 @@ fn blended_edge(frame: &[u8]) -> bool {
     })
 }
 
-// A readback can still represent the frame before an edit. Require both
-// layouts to show the new state and all four tiles before comparing images.
+// A readback can still represent the frame before an edit.
+// Require both layouts to show the new state and all four tiles before comparing images.
 fn render(app: &mut App, phase: &str, bottom_left: [u8; 3], ready: impl Fn(&[u8]) -> bool) -> Frames {
     for _ in 0..120 {
         app.update();
@@ -354,8 +355,8 @@ fn stock_parity_and_seamless_four_way_blending() {
         assert_eq!(rgb(&straight, 31, y), rgb(&straight, 31, 48));
     }
 
-    // The uniform sanitises non-finite settings to zero. Distinct terrains with
-    // zero width and no displacement should reproduce the original square tiles.
+    // The uniform sanitises non-finite settings to zero.
+    // Distinct terrains with zero width and no displacement should reproduce the original square tiles.
     set_junction_settings(
         &mut app,
         BlendedTilemapSettings {

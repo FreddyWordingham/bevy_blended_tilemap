@@ -151,7 +151,8 @@ fn terrain_coverage_combines_before_sharpening_and_preserves_each_samples_share(
     // At this corner, three samples of terrain 8 outweigh one of terrain 9.
     check(weights([8, 8, 8, 9], CENTER, 1.), [0.3, 0.3, 0.3, 0.1]);
     check(weights([8, 8, 8, 9], CENTER, 0.3), [1. / 3., 1. / 3., 1. / 3., 0.]);
-    // Equal group coverage. Within each group, the left sample has 3x the influence.
+    // Equal group coverage.
+    // Within each group, the left sample has 3x the influence.
     check(weights([8, 8, 9, 9], [0.25, 0.5], 0.3), [0.375, 0.125, 0.375, 0.125]);
 }
 
@@ -202,8 +203,7 @@ fn displacement_is_deterministic_and_bounded() {
     assert_ne!(sample, displacement(point, 1, 42));
     assert_ne!(sample[0], sample[1]);
 
-    // The one-tile halo relies on both coordinates staying within unit range
-    // before applying the maximum displacement amplitude of 0.49 tiles.
+    // The one-tile halo relies on both coordinates staying within unit range before applying the maximum displacement amplitude of 0.49 tiles.
     for position in [point, [0.0; 2], [0.75, -2.875], [-32.5, -0.25]] {
         for octaves in [1, 3, 6] {
             let offset = displacement(position, octaves, 0);

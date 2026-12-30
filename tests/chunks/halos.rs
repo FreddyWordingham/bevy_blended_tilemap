@@ -109,7 +109,8 @@ fn halos_use_propagated_transforms_in_the_same_frame() {
     app.update();
     assert_eq!(left.terrain(&app, 1, 0), 2);
 
-    // Only the parent moves. Both chunks keep their original local transforms.
+    // Only the parent moves.
+    // Both chunks keep their original local transforms.
     app.world_mut().entity_mut(parent).insert(
         Transform::from_xyz(-32., 12., 0.)
             .with_rotation(Quat::from_rotation_z(FRAC_PI_2))

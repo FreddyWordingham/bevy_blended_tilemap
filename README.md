@@ -86,7 +86,8 @@ Keep your `TilemapChunkTileData` as it is.
 
 ## Examples
 
-- [`minimal`](./examples/minimal.rs) blends four solid colors in a 2×2 grid. It creates its textures in memory.
+- [`quickstart`](./examples/quickstart.rs) shows the quick start example from the top of this file.
+- [`simple`](./examples/minimal.rs) blends four solid colors in a 2×2 grid. It creates its textures in memory.
 - [`chunked`](./examples/chunked.rs) renders the island above as sixteen 4×4 chunks. Dark lines mark chunk boundaries.
 
 ## Settings

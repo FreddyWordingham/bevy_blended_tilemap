@@ -44,8 +44,8 @@ impl TestChunk {
     }
 }
 
-/// Advance one frame that creates exactly one blended chunk image. Identify it
-/// through Bevy's public assets, independent of entity order and private materials.
+/// Advance one frame that creates exactly one blended chunk image.
+/// Identify it through Bevy's public assets, independent of entity order and private materials.
 #[track_caller]
 pub(super) fn update_and_capture(app: &mut App, entity: Entity) -> TestChunk {
     let before: Vec<_> = app.world().resource::<Assets<Image>>().ids().collect();
@@ -65,7 +65,8 @@ pub(super) fn update_and_capture(app: &mut App, entity: Entity) -> TestChunk {
     TestChunk { entity, image: id }
 }
 
-/// Place tiles by their bottom-left grid corner. Display size is one world unit.
+/// Place tiles by their bottom-left grid corner.
+/// Display size is one world unit.
 #[track_caller]
 pub(super) fn spawn(app: &mut App, size: UVec2, origin: IVec2, terrain: u16) -> TestChunk {
     let centre = origin.as_vec2() + size.as_vec2() * 0.5;
@@ -85,7 +86,8 @@ pub(super) fn spawn(app: &mut App, size: UVec2, origin: IVec2, terrain: u16) -> 
     update_and_capture(app, entity)
 }
 
-/// Chunks are immutable. Replacing one creates a new image even when its geometry is unchanged.
+/// Chunks are immutable.
+/// Replacing one creates a new image even when its geometry is unchanged.
 #[track_caller]
 pub(super) fn change_layer(app: &mut App, entity: Entity, layer: BlendedTilemapLayer) -> TestChunk {
     let mut chunk = app.world().get::<BlendedTilemapChunk>(entity).unwrap().clone();
