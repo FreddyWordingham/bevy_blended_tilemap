@@ -1,5 +1,11 @@
 # Bevy Blended Tilemap
 
+[![crates.io](https://img.shields.io/crates/v/bevy_blended_tilemap.svg)](https://crates.io/crates/bevy_blended_tilemap)
+[![docs.rs](https://docs.rs/bevy_blended_tilemap/badge.svg)](https://docs.rs/bevy_blended_tilemap)
+[![CI](https://github.com/FreddyWordingham/bevy_blended_tilemap/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/FreddyWordingham/bevy_blended_tilemap/actions/workflows/ci.yml)
+[![Bevy](https://img.shields.io/badge/Bevy-0.20-232326?logo=bevy&logoColor=white)](https://bevy.org/)
+[![License](https://img.shields.io/badge/license-MIT-blue.svg)](https://github.com/FreddyWordingham/bevy_blended_tilemap/blob/main/LICENSE)
+
 A [Bevy](https://bevy.org/) plugin that blends 2D terrain textures on the GPU, including across chunk boundaries.
 
 `BlendedTilemapChunk` is designed as a drop-in replacement for Bevy's built-in `TilemapChunk`.
